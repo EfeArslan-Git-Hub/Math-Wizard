@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="purple">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Wizard Visualizer Studio</title>
+<style>
+:root, [data-theme="purple"] {
+  --bg: #110922;
+  --panel: #180e30;
+  --panel-2: #221444;
+  --panel-glass: rgba(24, 14, 48, 0.9);
+  --hover: #2d1b59;
+  --border: #392270;
+  --text: #f6f0ff;
+  --muted: #b7a3e3;
+  --accent: #9d4edd;
+  --accent-bright: #c77dff;
+  --accent-glow: #e0aaff;
+  --accent-soft: rgba(157, 78, 221, 0.22);
+  --danger: #ff5d8f;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --canvas-bg: radial-gradient(circle at 75% 15%, #291454, #130829 58%, #0b0518);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0f19;
+  --panel: #111827;
+  --panel-2: #1e293b;
+  --panel-glass: rgba(17, 24, 39, 0.9);
+  --hover: #283548;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-bright: #7dd3fc;
+  --accent-glow: #bae6fd;
+  --accent-soft: rgba(56, 189, 248, 0.18);
+  --danger: #fb7185;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --canvas-bg: #0b0f19;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --panel-2: #f1f5f9;
+  --panel-glass: rgba(255, 255, 255, 0.94);
+  --hover: #e2e8f0;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #2563eb;
+  --accent-bright: #3b82f6;
+  --accent-glow: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --danger: #e11d48;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.14);
+  --canvas-bg: #ffffff;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+
+header {
+  min-height: 52px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  z-index: 30;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+.badge {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+  display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px;
+}
+.toolbar-center { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.toolbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.group {
+  display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 3px; background: var(--panel-2);
+}
+.tb {
+  background: transparent; border: 1px solid transparent; color: var(--muted);
+  padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: 0.15s;
+}
+.tb:hover { background: var(--hover); color: var(--text); }
+.tb.on { background: var(--accent-soft); color: var(--accent-glow); border-color: var(--accent); }
+[data-theme="light"] .tb.on { color: var(--accent); font-weight: 700; }
+
+.dd-wrap { position: relative; }
+.dd-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 6px; display: none; flex-direction: column; gap: 3px;
+  box-shadow: var(--shadow-lg); z-index: 60;
+}
+.dd-menu.open { display: flex; }
+.dd-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 4px 8px; }
+.dd-item {
+  background: transparent; border: none; color: var(--text); text-align: left;
+  padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 500;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.dd-item:hover { background: var(--hover); }
+.dd-item small { color: var(--muted); font-size: 11px; }
+
+.workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+body.focus-mode aside, body.focus-mode .right-panel { display: none !important; }
+
+aside {
+  width: 350px; background: var(--panel); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; min-height: 0; z-index: 20;
+}
+.panel-head {
+  padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--accent-glow);
+  border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+}
+[data-theme="light"] .panel-head { color: var(--accent); }
+
+.input-form { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; position: relative; }
+.input-row { display: flex; gap: 6px; }
+.input-row input {
+  flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 9px 11px; border-radius: 9px; font-size: 13.5px; outline: none;
+}
+.input-row input:focus { border-color: var(--accent); }
+.input-row input.err { border-color: var(--danger); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+  border: none; color: #fff; font-weight: 700; padding: 0 14px; border-radius: 9px; cursor: pointer;
+}
+.chips { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.chip {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  border-radius: 999px; padding: 3px 8px; font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.chip:hover { color: var(--text); border-color: var(--accent); }
+
+.ac-box {
+  position: absolute; top: calc(100% - 4px); left: 10px; right: 10px;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
+  box-shadow: var(--shadow-lg); display: none; flex-direction: column; z-index: 50; overflow: hidden;
+}
+.ac-box.open { display: flex; }
+.ac-item {
+  background: transparent; border: none; color: var(--text); text-align: left;
+  padding: 7px 10px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between;
+}
+.ac-item:hover { background: var(--accent-soft); }
+.ac-item span { color: var(--muted); font-size: 11px; }
+
+.sliders {
+  border-bottom: 1px solid var(--border); padding: 8px 12px;
+  display: flex; flex-direction: column; gap: 6px; background: var(--panel-2);
+}
+.slider-row { display: flex; align-items: center; gap: 7px; font-size: 12px; font-family: ui-monospace, monospace; }
+.slider-row strong { color: var(--accent-glow); min-width: 34px; }
+[data-theme="light"] .slider-row strong { color: var(--accent); }
+.slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+.mini-btn {
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer;
+}
+.mini-btn:hover { border-color: var(--accent); }
+
+.search-bar { padding: 7px 10px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+.search-bar input {
+  flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+  padding: 5px 9px; border-radius: 7px; font-size: 12px; outline: none;
+}
+
+.obj-list { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.empty { color: var(--muted); font-size: 12px; padding: 12px; line-height: 1.5; text-align: center; }
+.obj-item {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 7px 9px; display: flex; align-items: center; gap: 7px; cursor: pointer; transition: 0.12s;
+}
+.obj-item:hover { border-color: var(--accent-bright); }
+.obj-item.sel { border-color: var(--accent); background: var(--accent-soft); }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.4); }
+.obj-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.obj-raw { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.obj-val { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib {
+  background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+  border-radius: 6px; padding: 3px 6px; cursor: pointer; font-size: 11px;
+}
+.ib:hover { color: var(--text); border-color: var(--accent); }
+
+.keypad {
+  border-top: 1px solid var(--border); padding: 8px;
+  display: none; grid-template-columns: repeat(6, 1fr); gap: 5px; background: var(--panel);
+}
+.keypad.open { display: grid; }
+.keypad button {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 7px; padding: 6px 2px; font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer;
+}
+.keypad button:hover { background: var(--hover); border-color: var(--accent); }
+
+main { flex: 1; position: relative; background: var(--canvas-bg); min-height: 0; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+
+.canvas-island {
+  position: absolute; top: 12px; left: 12px;
+  background: var(--panel-glass); border: 1px solid var(--border);
+  border-radius: 11px; padding: 4px 6px; display: flex; align-items: center; gap: 4px;
+  z-index: 17; box-shadow: var(--shadow-sm); backdrop-filter: blur(10px);
+}
+.island-btn {
+  background: transparent; border: 1px solid transparent; color: var(--muted);
+  padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.island-btn:hover { background: var(--hover); color: var(--text); }
+.island-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-glow); }
+[data-theme="light"] .island-btn.on { color: var(--accent); }
+
+.step-badge {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  background: var(--panel-glass); border: 1.5px solid var(--accent); color: var(--text);
+  padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  z-index: 22; display: none; align-items: center; gap: 8px;
+  box-shadow: var(--shadow-lg); backdrop-filter: blur(10px);
+}
+.step-badge.open { display: flex; }
+.step-badge button {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer;
+}
+.step-badge button:hover { color: var(--text); border-color: var(--danger); }
+
+.style-bar {
+  position: absolute; top: 54px; left: 12px;
+  background: var(--panel-glass); border: 1px solid var(--border); border-radius: 11px;
+  padding: 6px 10px; display: none; align-items: center; gap: 7px; flex-wrap: wrap;
+  z-index: 18; box-shadow: var(--shadow-lg); backdrop-filter: blur(10px);
+}
+.style-bar.open { display: flex; }
+.swatches { display: flex; gap: 4px; }
+.swatch { width: 16px; height: 16px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.swatch.on { border-color: #fff; transform: scale(1.15); }
+[data-theme="light"] .swatch.on { border-color: #0f172a; }
+.sb-sep { width: 1px; height: 18px; background: var(--border); }
+.sb-btn {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.sb-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-glow); }
+[data-theme="light"] .sb-btn.on { color: var(--accent); }
+
+.floating-controls {
+  position: absolute; right: 14px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 6px; z-index: 16;
+}
+.fb {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--panel-glass);
+  border: 1px solid var(--border); color: var(--text); font-size: 16px; font-weight: 700;
+  cursor: pointer; box-shadow: var(--shadow-sm); backdrop-filter: blur(8px);
+}
+.fb:hover { border-color: var(--accent); }
+
+.hud {
+  position: absolute; left: 14px; bottom: 14px; right: 64px;
+  display: flex; gap: 7px; flex-wrap: wrap; pointer-events: none; z-index: 15;
+}
+.pill {
+  background: var(--panel-glass); border: 1px solid var(--border); color: var(--muted);
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; backdrop-filter: blur(8px);
+}
+.pill.guide { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 500; }
+
+.right-panel {
+  width: 360px; background: var(--panel); border-left: 1px solid var(--border);
+  display: none; flex-direction: column; min-height: 0; z-index: 20;
+}
+.right-panel.open { display: flex; }
+.tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+.tab-btn {
+  flex: 1; background: transparent; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.tab-btn.on { color: var(--accent-glow); border-bottom-color: var(--accent); background: var(--panel); }
+[data-theme="light"] .tab-btn.on { color: var(--accent); }
+.tab-pane { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 10px; }
+.tab-pane.open { display: flex; }
+
+.cas-card {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+}
+.cas-in { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+.cas-out { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; color: var(--accent-glow); }
+[data-theme="light"] .cas-out { color: var(--accent); }
+.cas-steps { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+table { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 12px; }
+th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; }
+th { background: var(--panel-2); color: var(--accent-glow); }
+[data-theme="light"] th { color: var(--accent); }
+
+textarea.code-out {
+  width: 100%; flex: 1; min-height: 220px; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); border-radius: 9px; padding: 10px; font-family: ui-monospace, monospace;
+  font-size: 11.5px; resize: none; outline: none;
+}
+
+.ctx-menu {
+  position: fixed; min-width: 195px; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 11px; padding: 5px; box-shadow: var(--shadow-lg); display: none;
+  flex-direction: column; gap: 2px; z-index: 100;
+}
+.ctx-menu.open { display: flex; }
+.ctx-item {
+  background: transparent; border: none; color: var(--text); text-align: left;
+  padding: 7px 10px; border-radius: 7px; font-size: 12px; cursor: pointer;
+}
+.ctx-item:hover { background: var(--hover); }
+
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+  display: none; place-items: center; padding: 16px; z-index: 120; backdrop-filter: blur(4px);
+}
+.modal-bg.open { display: grid; }
+.modal {
+  width: min(560px, 100%); max-height: 85vh; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 12px;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.gal-card {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px;
+  padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; transition: 0.15s;
+}
+.gal-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.gal-card strong { font-size: 13px; color: var(--accent-glow); }
+[data-theme="light"] .gal-card strong { color: var(--accent); }
+.gal-card p { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+@media (max-width: 860px) {
+  .workspace { flex-direction: column-reverse; }
+  aside { width: 100%; height: 44%; border-right: none; border-top: 1px solid var(--border); }
+  .right-panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(360px, 92vw); }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="badge">✦</div><span>Math Wizard Studio</span></div>
+
+  <div class="toolbar-center">
+    <div class="group">
+      <button class="tb on" data-tool="move" title="Taşı ve Sürükle">↖ Taşı</button>
+      <button class="tb" data-tool="point" title="Nokta Ekle">• Nokta</button>
+      <button class="tb" data-tool="segment" title="Doğru Parçası">📏 Parça</button>
+      <button class="tb" data-tool="line" title="Sonsuz Doğru">╱ Doğru</button>
+      <button class="tb" data-tool="circle" title="Merkez ve Noktadan Çember">◯ Çember</button>
+      <button class="tb" data-tool="polygon" title="Çokgen Çiz">⬠ Çokgen</button>
+      <button class="tb" data-tool="regPolygon" title="Düzgün Çokgen">⬡ Düzgün</button>
+      <button class="tb" data-tool="intersect" title="İki Nesneyi Kesiştir">✖ Kesişim</button>
+    </div>
+
+    <div class="dd-wrap">
+      <button class="tb" id="constructMenuBtn">📐 İnşa ▾</button>
+      <div class="dd-menu" id="constructMenu">
+        <div class="dd-title">✨ Öklid İnşaları</div>
+        <button class="dd-item" data-tool="midpoint">📍 Orta Nokta <small>2 nokta</small></button>
+        <button class="dd-item" data-tool="perp">⊥ Dik Doğru <small>nokta + doğru</small></button>
+        <button class="dd-item" data-tool="parallel">∥ Paralel Doğru <small>nokta + doğru</small></button>
+        <button class="dd-item" data-tool="perpBisector">✂️ Orta Dikme <small>2 nokta</small></button>
+        <button class="dd-item" data-tool="angle">📐 Açı Ölçer <small>3 nokta</small></button>
+        <button class="dd-item" data-tool="angleBisector">🧭 Açıortay <small>3 nokta</small></button>
+        <button class="dd-item" data-tool="vector">↗️ Vektör <small>2 nokta</small></button>
+      </div>
+    </div>
+
+    <div class="dd-wrap">
+      <button class="tb" id="analysisMenuBtn">∫ Analiz ▾</button>
+      <div class="dd-menu" id="analysisMenu">
+        <div class="dd-title">🚀 Diferansiyel & İntegral</div>
+        <button class="dd-item" id="derivAct">∂ Türev f'(x) Çiz <small>seçili fn</small></button>
+        <button class="dd-item" id="intAct">∫ Belirli İntegral <small>alan</small></button>
+        <button class="dd-item" id="tanAct">📐 Teğet Doğrusu <small>son x</small></button>
+        <button class="dd-item" id="rootsAct">🎯 Kökler & Ekstremum <small>tarama</small></button>
+        <button class="dd-item" id="taylorAct">🪄 Taylor Polinomu <small>4. derece</small></button>
+        <button class="dd-item" id="riemannAct">📊 Riemann Orta Toplam <small>n=8</small></button>
+        <button class="dd-item" id="vecFieldAct">🌪️ Vektör Alanı <small>(-y, x)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar-right">
+    <button class="tb" id="paletteBtn" title="Hızlı Komut Paleti (Ctrl+K)">⌘ Araç Ara</button>
+    <button class="tb" id="galleryBtn">✨ Şablonlar</button>
+    <button class="tb" id="panelToggleBtn">📊 CAS & Çıktı</button>
+    <div class="group">
+      <button class="tb on" data-set-theme="purple" title="Orijinal Mor Tema">✦</button>
+      <button class="tb" data-set-theme="dark" title="Gece Modu">🌙</button>
+      <button class="tb" data-set-theme="light" title="Sade Beyaz Tema">☀️</button>
+    </div>
+    <button class="tb" id="focusBtn" title="Sade Odak Görünümü">🎯 Sade</button>
+    <button class="tb" id="undoBtn" title="Geri Al (Ctrl+Z)">↶</button>
+    <button class="tb" id="exportJsonBtn" title="JSON İndir">💾</button>
+    <button class="tb" id="exportPngBtn" title="PNG İndir">🖼</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside>
+    <div class="panel-head">
+      <span>Cebir & İnşa Penceresi</span>
+      <div style="display:flex;gap:5px;align-items:center">
+        <span id="objCount" style="color:var(--muted);font-weight:500"></span>
+        <button class="mini-btn" id="kpToggleBtn" title="Matematik Klavyesi">⌨</button>
+        <button class="mini-btn" id="clearAllBtn" title="Tümünü Temizle">🗑</button>
+      </div>
+    </div>
+
+    <form class="input-form" id="algebraForm">
+      <div class="input-row">
+        <input id="exprInput" placeholder="f(x)=a*sin(b*x), x^2+y^2=9, DüzgünÇokgen(A,B,6)" autocomplete="off" spellcheck="false">
+        <button class="btn-primary" type="submit">Çiz</button>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" data-insert="f(x) = a * sin(b * x)">f(x)=a·sin(bx)</button>
+        <button type="button" class="chip" data-insert="x^2 + y^2 = 9">x²+y²=9</button>
+        <button type="button" class="chip" data-insert="DüzgünÇokgen(A, B, 6)">Altıgen</button>
+        <button type="button" class="chip" data-insert="Kesiştir(f, g)">Kesiştir(f,g)</button>
+        <button type="button" class="chip" data-insert="VektörAlanı(-y, x)">VektörAlanı</button>
+      </div>
+      <div class="ac-box" id="acBox"></div>
+    </form>
+
+    <div class="sliders">
+      <div class="slider-row">
+        <strong>a=<span id="valA">1.5</span></strong>
+        <input type="range" id="rngA" min="-5" max="5" step="0.1" value="1.5">
+        <button class="mini-btn" id="playA">▶</button>
+      </div>
+      <div class="slider-row">
+        <strong>b=<span id="valB">1.0</span></strong>
+        <input type="range" id="rngB" min="-5" max="5" step="0.1" value="1.0">
+        <button class="mini-btn" id="playB">▶</button>
+      </div>
+      <div class="slider-row">
+        <strong>c=<span id="valC">1.0</span></strong>
+        <input type="range" id="rngC" min="-5" max="5" step="0.1" value="1.0">
+        <button class="mini-btn" id="playC">▶</button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <input id="filterInput" placeholder="Nesnelerde ara (örn. A, f, Çember)...">
+    </div>
+
+    <div class="obj-list" id="objList"></div>
+    <div class="keypad" id="keypad"></div>
+    <div style="padding:8px 12px;border-top:1px solid var(--border);background:var(--panel-2);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
+      <span>✦ Math Wizard Studio</span>
+      <a href="https://efe-arslan-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-glow);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px">Made by Efe Arslan ↗</a>
+    </div>
+  </aside>
+
+  <main>
+    <canvas id="cv"></canvas>
+
+    <div class="canvas-island">
+      <button class="island-btn on" data-grid="cartesian">⊞ Kartezyen</button>
+      <button class="island-btn" data-grid="polar">◎ Kutupsal</button>
+      <button class="island-btn" data-grid="isometric">⬡ İzometrik</button>
+      <div class="sb-sep"></div>
+      <button class="island-btn on" id="snapBtn" title="Izgara ve nesnelere mıknatıslanma">🧲 Snap</button>
+      <button class="island-btn" id="zoomFitBtn" title="Görünümü Sıfırla">⤢ Sıfırla</button>
+    </div>
+
+    <div class="step-badge" id="stepBadge">
+      <span id="stepText">Adım 1</span>
+      <button type="button" id="cancelStepBtn">İptal (Esc)</button>
+    </div>
+
+    <div class="style-bar" id="styleBar">
+      <div class="swatches" id="swatches"></div>
+      <div class="sb-sep"></div>
+      <button class="sb-btn" id="dashBtn">─── Düz</button>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)" title="Çizgi Kalınlığı / Nokta Boyutu">
+        <span>✏️</span>
+        <input type="range" id="sizeRange" min="1" max="8" step="0.5" value="2.5" style="width:58px;accent-color:var(--accent)">
+        <strong id="sizeVal" style="color:var(--text);min-width:26px">2.5</strong>
+      </label>
+      <label id="fillWrap" style="display:none;align-items:center;gap:4px;font-size:11px;color:var(--muted)" title="İç Dolgu Opaklığı">
+        <span>💧</span>
+        <input type="range" id="fillRange" min="0" max="0.9" step="0.05" value="0.24" style="width:64px;accent-color:var(--accent)">
+        <strong id="fillVal" style="color:var(--text);min-width:28px">24%</strong>
+      </label>
+      <div class="sb-sep"></div>
+      <button class="sb-btn" id="renameBtn">✎ İsim</button>
+      <button class="sb-btn" id="labelModeBtn">Etiket</button>
+      <button class="sb-btn" id="traceBtn">✨ İz</button>
+      <button class="sb-btn" id="resetLblBtn" title="Etiket konumunu sıfırla">⌖</button>
+    </div>
+
+    <div class="hud">
+      <div class="pill" id="coordHud">x: 0.00, y: 0.00</div>
+      <div class="pill guide" id="guideHud">Sürükleyerek kaydır, etiketleri 54px yarıçap içinde taşı veya araç seç.</div>
+    </div>
+
+    <div class="floating-controls">
+      <button class="fb" id="zInBtn" title="Yakınlaştır">+</button>
+      <button class="fb" id="zOutBtn" title="Uzaklaştır">−</button>
+      <button class="fb" id="zResetBtn" title="Merkeze Dön">↺</button>
+    </div>
+  </main>
+
+  <section class="right-panel" id="rightPanel">
+    <div class="tabs">
+      <button class="tab-btn on" data-tab="casTab">🧮 CAS</button>
+      <button class="tab-btn" data-tab="tableTab">📋 Tablo</button>
+      <button class="tab-btn" data-tab="codeTab">📤 Kod Çıktısı</button>
+    </div>
+
+    <div class="tab-pane open" id="casTab">
+      <form class="input-row" id="casForm">
+        <input id="casInput" placeholder="Türev(x^3+sin(x)), Çöz(x^2-5x+6=0), Genişlet((x+2)^3)">
+        <button class="btn-primary" type="submit">Hesapla</button>
+      </form>
+      <div class="chips">
+        <button type="button" class="chip cas-chip" data-cas="Türev(x^4 + a*sin(x), x)">Türev</button>
+        <button type="button" class="chip cas-chip" data-cas="İntegral(3*x^2 + cos(x), x)">İntegral</button>
+        <button type="button" class="chip cas-chip" data-cas="Çöz(x^2 - 5*x + 6 = 0, x)">Çöz</button>
+        <button type="button" class="chip cas-chip" data-cas="Genişlet((x + 3)^3)">Genişlet</button>
+        <button type="button" class="chip cas-chip" data-cas="ÇarpanlaraAyır(x^2 - 9)">Çarpanlar</button>
+      </div>
+      <div id="casHistory" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div class="tab-pane" id="tableTab">
+      <div style="display:flex;gap:6px;align-items:center;font-size:12px">
+        <span>Başlangıç:</span><input id="tblStart" type="number" value="-3" step="1" style="width:54px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
+        <span>Bitiş:</span><input id="tblEnd" type="number" value="3" step="1" style="width:54px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
+        <span>Adım:</span><input id="tblStep" type="number" value="1" step="0.5" style="width:54px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
+        <button class="mini-btn" id="refreshTblBtn">Yenile</button>
+      </div>
+      <div id="tableWrap"></div>
+    </div>
+
+    <div class="tab-pane" id="codeTab">
+      <div style="display:flex;gap:6px">
+        <button class="sb-btn on" id="fmtGgbBtn">GeoGebra Script</button>
+        <button class="sb-btn" id="fmtTikzBtn">LaTeX / TikZ</button>
+        <button class="mini-btn" id="copyCodeBtn" style="margin-left:auto">📋 Kopyala</button>
+      </div>
+      <textarea class="code-out" id="codeOut" readonly></textarea>
+    </div>
+  </section>
+</div>
+
+<div class="ctx-menu" id="ctxMenu"></div>
+
+<div class="modal-bg" id="galleryModal">
+  <div class="modal">
+    <div class="modal-head"><span>✨ Hazır Matematik & Geometri Şablonları</span><button class="mini-btn" id="closeGalleryBtn">✕</button></div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="paletteModal">
+  <div class="modal">
+    <div class="modal-head"><span>⌘ Hızlı Araç & Komut Paleti</span><button class="mini-btn" id="closePaletteBtn">✕</button></div>
+    <input id="paletteSearch" placeholder="Araç veya komut adı yazın (örn. Düzgün, Kesişim, İntegral)..." style="background:var(--bg);border:1px solid var(--accent);color:var(--text);padding:9px 11px;border-radius:9px;outline:none">
+    <div id="paletteList" style="display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="promptModal">
+  <div class="modal" style="width:min(380px,100%)">
+    <div class="modal-head"><span id="promptTitle">Değer Girin</span><button class="mini-btn" id="closePromptBtn">✕</button></div>
+    <label id="promptLabel" style="font-size:12.5px;color:var(--muted)">Değer:</label>
+    <input id="promptInput" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:9px;outline:none">
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="mini-btn" id="cancelPromptBtn">İptal</button>
+      <button class="btn-primary" id="okPromptBtn" style="padding:7px 14px">Uygula</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+const PALETTE = ["#c77dff", "#ff70a6", "#70d6ff", "#ffd670", "#52f2c0", "#ff9f43", "#a29bfe"];
+const LABEL_RADIUS_MAX = 54;
+
+const S = {
+  theme: "purple",
+  tool: "move",
+  gridMode: "cartesian",
+  snap: true,
+  scale: 48,
+  ox: 0,
+  oy: 0,
+  sel: null,
+  pending: [],
+  a: 1.5,
+  b: 1.0,
+  c: 1.0,
+  play: { a: false, b: false, c: false },
+  dir: { a: 1, b: 1, c: 1 },
+  dragPoint: null,
+  dragLabel: null,
+  panStart: null,
+  mouseWorld: { x: 0, y: 0 },
+  snapTarget: null,
+  lastX: 1,
+  traces: [],
+  codeFormat: "ggb",
+  objects: []
+};
+let nextId = 1;
+const labelHitBoxes = new Map();
+const undoStack = [];
+let isRestoring = false;
+
+const guide = msg => { $("guideHud").textContent = msg; };
+
+// Matematik Derleyici
+const MATH_ENV = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  asin: Math.asin, acos: Math.acos, atan: Math.atan,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+  sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
+  ln: Math.log, log: Math.log10, exp: Math.exp,
+  floor: Math.floor, ceil: Math.ceil, round: Math.round,
+  sign: Math.sign, min: Math.min, max: Math.max,
+  pi: Math.PI, e: Math.E
+};
+const fnCache = new Map();
+
+function compile(src) {
+  const key = src + "|" + S.objects.filter(o => o.type === "fn").map(o => o.fname + ":" + o.expr).join(";");
+  if (fnCache.has(key)) return fnCache.get(key);
+  let s = String(src)
+    .replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/\^/g, "**")
+    .replace(/(\d|\))\s*(?=[a-zA-Z(])/g, "$1*")
+    .replace(/\b([xyabcθt])\s+(?=[a-zA-Z(\d])/g, "$1*")
+    .replace(/(?<![a-zA-Z_])([xyabcθt])(?=\()/g, "$1*")
+    .replace(/\s+/g, "");
+  s = s.replace(/(^|[(,+\-/]|(?<!\*)\*)-(?=[\w(.])/g, "$1(-1)*");
+
+  const userFns = {};
+  for (const o of S.objects) {
+    if (o.type === "fn" && o.fname && o.expr !== src) {
+      userFns[o.fname] = (vx) => {
+        try { return compile(o.expr)(vx, 0); } catch { return NaN; }
+      };
+    }
+  }
+  const env = { ...MATH_ENV, ...userFns };
+  const envKeys = Object.keys(env);
+  const envVals = envKeys.map(k => env[k]);
+
+  const rawFn = new Function("x", "y", "a", "b", "c", "θ", "t", ...envKeys, `return (${s});`);
+  const wrapped = (x, y = 0, θ = 0, t = 0) => rawFn(x, y, S.a, S.b, S.c, θ, t, ...envVals);
+  if (typeof wrapped(1.1) !== "number") throw new Error("Geçersiz ifade");
+  fnCache.set(key, wrapped);
+  return wrapped;
+}
+
+// Koordinat Dönüşümleri
+const W = () => cv.clientWidth;
+const H = () => cv.clientHeight;
+const toS = (x, y) => ({ x: W() / 2 + S.ox + x * S.scale, y: H() / 2 + S.oy - y * S.scale });
+const toW = (px, py) => ({ x: (px - W() / 2 - S.ox) / S.scale, y: -(py - H() / 2 - S.oy) / S.scale });
+
+function getRenderColor(hex) {
+  if (S.theme === "light") {
+    const map = { "#c77dff": "#7c3aed", "#e0aaff": "#6d28d9", "#70d6ff": "#0284c7", "#ffd670": "#d97706", "#52f2c0": "#059669", "#ff70a6": "#db2777" };
+    return map[hex] || hex;
+  }
+  return hex;
+}
+
+// İsim Üreteçleri
+function nextPointName() {
+  const used = new Set(S.objects.filter(o => o.name).map(o => o.name));
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (const ch of letters) if (!used.has(ch)) return ch;
+  for (let i = 1; i < 200; i++) if (!used.has("P" + i)) return "P" + i;
+  return "P";
+}
+function nextFuncOrLineName() {
+  const used = new Set(S.objects.map(o => o.fname || o.lname).filter(Boolean));
+  const letters = "fghpqrklmnstuvw";
+  for (const ch of letters) if (!used.has(ch)) return ch;
+  for (let i = 1; i < 200; i++) if (!used.has("g" + i)) return "g" + i;
+  return "f";
+}
+
+// Dinamik Nokta & Geometri Çözümleyici
+function getPointCoords(name, depth = 0) {
+  if (depth > 8 || !name) return null;
+  const o = S.objects.find(item => item.name === name);
+  if (!o) return null;
+  if (o.type === "point") return { x: o.x, y: o.y };
+  if (o.type === "midpoint") {
+    const p1 = getPointCoords(o.p1, depth + 1), p2 = getPointCoords(o.p2, depth + 1);
+    return p1 && p2 ? { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 } : null;
+  }
+  if (o.type === "regVertex") {
+    const p1 = getPointCoords(o.p1, depth + 1), p2 = getPointCoords(o.p2, depth + 1);
+    if (!p1 || !p2) return null;
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const side = Math.hypot(dx, dy);
+    const extAngle = (2 * Math.PI) / o.n;
+    let cx = p1.x, cy = p1.y, ang = Math.atan2(dy, dx);
+    for (let k = 0; k < o.index; k++) {
+      cx += side * Math.cos(ang);
+      cy += side * Math.sin(ang);
+      ang += extAngle;
+    }
+    return { x: cx, y: cy };
+  }
+  if (o.type === "intersectPt") {
+    const o1 = S.objects.find(x => x.id === o.ref1);
+    const o2 = S.objects.find(x => x.id === o.ref2);
+    const pts = getIntersectionPair(o1, o2);
+    return pts[o.idx] || null;
+  }
+  return null;
+}
+
+function getLineEndpoints(o, depth = 0) {
+  if (!o || depth > 8) return null;
+  if (o.type === "segment" || o.type === "line" || o.type === "vector") {
+    const p1 = getPointCoords(o.p1, depth + 1), p2 = getPointCoords(o.p2, depth + 1);
+    return p1 && p2 ? { p1, p2 } : null;
+  }
+  if (o.type === "perpBisector") {
+    const p1 = getPointCoords(o.p1, depth + 1), p2 = getPointCoords(o.p2, depth + 1);
+    if (!p1 || !p2) return null;
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    const dx = -(p2.y - p1.y), dy = p2.x - p1.x;
+    return { p1: { x: mx, y: my }, p2: { x: mx + dx, y: my + dy } };
+  }
+  if (o.type === "perp" || o.type === "parallel") {
+    const pt = getPointCoords(o.pt, depth + 1);
+    const refObj = S.objects.find(x => x.lname === o.lineRef || x.raw === o.lineRef);
+    const ep = getLineEndpoints(refObj, depth + 1);
+    if (!pt || !ep) return null;
+    const vx = ep.p2.x - ep.p1.x, vy = ep.p2.y - ep.p1.y;
+    const dx = o.type === "perp" ? -vy : vx;
+    const dy = o.type === "perp" ? vx : vy;
+    return { p1: pt, p2: { x: pt.x + dx, y: pt.y + dy } };
+  }
+  if (o.type === "angleBisector") {
+    const a = getPointCoords(o.p1, depth + 1), b = getPointCoords(o.p2, depth + 1), c = getPointCoords(o.p3, depth + 1);
+    if (!a || !b || !c) return null;
+    const u1x = a.x - b.x, u1y = a.y - b.y, l1 = Math.hypot(u1x, u1y);
+    const u2x = c.x - b.x, u2y = c.y - b.y, l2 = Math.hypot(u2x, u2y);
+    if (l1 < 1e-9 || l2 < 1e-9) return null;
+    const bx = u1x / l1 + u2x / l2, by = u1y / l1 + u2y / l2;
+    return { p1: b, p2: { x: b.x + bx, y: b.y + by } };
+  }
+  return null;
+}
+
+function getCircleParams(o, depth = 0) {
+  if (!o || depth > 8) return null;
+  if (o.type === "circle") {
+    const c = getPointCoords(o.center, depth + 1);
+    if (!c) return null;
+    if (typeof o.radius === "number") return { cx: c.x, cy: c.y, r: o.radius };
+    const e = getPointCoords(o.edge, depth + 1);
+    return e ? { cx: c.x, cy: c.y, r: Math.hypot(e.x - c.x, e.y - c.y) } : null;
+  }
+  return null;
+}
+
+// Kesiştirme Motoru
+function solve1DRoots(diffFn, minT, maxT, mapPt) {
+  const found = [];
+  if (maxT <= minT) return found;
+  const steps = 1600, st = (maxT - minT) / steps;
+  let pt0 = minT, pd = diffFn(pt0);
+  for (let i = 1; i <= steps; i++) {
+    const t = minT + i * st, cd = diffFn(t);
+    if (Number.isFinite(pd) && Number.isFinite(cd) && pd * cd <= 0 && (pd !== 0 || cd !== 0)) {
+      let a = pt0, b = t;
+      for (let k = 0; k < 44; k++) {
+        const m = (a + b) / 2;
+        diffFn(a) * diffFn(m) <= 0 ? (b = m) : (a = m);
+      }
+      const rootT = (a + b) / 2;
+      if (Math.abs(diffFn(rootT)) < 1e-4) {
+        const p = mapPt(rootT);
+        if (Number.isFinite(p.x) && Number.isFinite(p.y) && !found.some(u => Math.hypot(u.x - p.x, u.y - p.y) < 1e-3)) {
+          found.push(p);
+        }
+      }
+    }
+    pt0 = t; pd = cd;
+  }
+  return found;
+}
+
+function getIntersectionPair(o1, o2) {
+  const pts = [];
+  if (!o1 || !o2 || o1.id === o2.id) return pts;
+  const ep1 = getLineEndpoints(o1), ep2 = getLineEndpoints(o2);
+  const c1 = getCircleParams(o1), c2 = getCircleParams(o2);
+
+  if (ep1 && ep2) {
+    const { p1, p2 } = ep1, { p1: p3, p2: p4 } = ep2;
+    const denom = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+    if (Math.abs(denom) > 1e-9) {
+      const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / denom;
+      const u = -((p1.x - p2.x) * (p1.y - p3.y) - (p1.y - p2.y) * (p1.x - p3.x)) / denom;
+      const okT = (o1.type !== "segment" && o1.type !== "vector") || (t >= -1e-6 && t <= 1 + 1e-6);
+      const okU = (o2.type !== "segment" && o2.type !== "vector") || (u >= -1e-6 && u <= 1 + 1e-6);
+      if (okT && okU) pts.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+    }
+    return pts;
+  }
+
+  if ((ep1 && c2) || (c1 && ep2)) {
+    const ep = ep1 || ep2, c = c2 || c1, lineObj = ep1 ? o1 : o2;
+    const dx = ep.p2.x - ep.p1.x, dy = ep.p2.y - ep.p1.y;
+    const fx = ep.p1.x - c.cx, fy = ep.p1.y - c.cy;
+    const A = dx * dx + dy * dy, B = 2 * (fx * dx + fy * dy), C = fx * fx + fy * fy - c.r * c.r;
+    const disc = B * B - 4 * A * C;
+    if (disc >= -1e-9 && A > 1e-9) {
+      const sq = Math.sqrt(Math.max(0, disc));
+      const ts = disc < 1e-9 ? [-B / (2 * A)] : [(-B - sq) / (2 * A), (-B + sq) / (2 * A)];
+      for (const t of ts) {
+        if ((lineObj.type !== "segment" && lineObj.type !== "vector") || (t >= -1e-6 && t <= 1 + 1e-6)) {
+          pts.push({ x: ep.p1.x + t * dx, y: ep.p1.y + t * dy });
+        }
+      }
+    }
+    return pts;
+  }
+
+  if (c1 && c2) {
+    const d = Math.hypot(c2.cx - c1.cx, c2.cy - c1.cy);
+    if (d > 1e-9 && d <= c1.r + c2.r + 1e-6 && d >= Math.abs(c1.r - c2.r) - 1e-6) {
+      const a = (c1.r * c1.r - c2.r * c2.r + d * d) / (2 * d);
+      const h = Math.sqrt(Math.max(0, c1.r * c1.r - a * a));
+      const x2 = c1.cx + a * (c2.cx - c1.cx) / d, y2 = c1.cy + a * (c2.cy - c1.cy) / d;
+      const rx = -(c2.cy - c1.cy) * (h / d), ry = (c2.cx - c1.cx) * (h / d);
+      pts.push({ x: x2 + rx, y: y2 + ry });
+      if (h > 1e-6) pts.push({ x: x2 - rx, y: y2 - ry });
+    }
+    return pts;
+  }
+
+  const fnObj = o1.type === "fn" ? o1 : (o2.type === "fn" ? o2 : null);
+  const otherObj = fnObj === o1 ? o2 : o1;
+  if (fnObj) {
+    try {
+      const f = compile(fnObj.expr);
+      const lo = toW(0, 0).x, hi = toW(W(), 0).x;
+      if (otherObj.type === "fn") {
+        const g = compile(otherObj.expr);
+        return solve1DRoots(x => f(x) - g(x), lo, hi, x => ({ x, y: f(x) }));
+      }
+      if (getLineEndpoints(otherObj)) {
+        const ep = getLineEndpoints(otherObj);
+        const dx = ep.p2.x - ep.p1.x, dy = ep.p2.y - ep.p1.y;
+        if (Math.abs(dx) < 1e-9) {
+          const y = f(ep.p1.x);
+          if (Number.isFinite(y)) pts.push({ x: ep.p1.x, y });
+          return pts;
+        }
+        const m = dy / dx, b = ep.p1.y - m * ep.p1.x;
+        let xMin = lo, xMax = hi;
+        if (otherObj.type === "segment" || otherObj.type === "vector") {
+          xMin = Math.min(ep.p1.x, ep.p2.x); xMax = Math.max(ep.p1.x, ep.p2.x);
+        }
+        return solve1DRoots(x => f(x) - (m * x + b), xMin, xMax, x => ({ x, y: f(x) }));
+      }
+      if (getCircleParams(otherObj)) {
+        const c = getCircleParams(otherObj);
+        return solve1DRoots(x => (x - c.cx) ** 2 + (f(x) - c.cy) ** 2 - c.r ** 2, lo, hi, x => ({ x, y: f(x) }));
+      }
+      if (otherObj.type === "implicit") {
+        const imp = compile(otherObj.expr);
+        return solve1DRoots(x => imp(x, f(x)), lo, hi, x => ({ x, y: f(x) }));
+      }
+    } catch {}
+  }
+
+  const impObj = o1.type === "implicit" ? o1 : (o2.type === "implicit" ? o2 : null);
+  const geomObj = impObj === o1 ? o2 : o1;
+  if (impObj) {
+    try {
+      const imp = compile(impObj.expr);
+      if (getLineEndpoints(geomObj)) {
+        const ep = getLineEndpoints(geomObj);
+        const isSeg = geomObj.type === "segment" || geomObj.type === "vector";
+        return solve1DRoots(
+          t => imp(ep.p1.x + t * (ep.p2.x - ep.p1.x), ep.p1.y + t * (ep.p2.y - ep.p1.y)),
+          isSeg ? 0 : -40, isSeg ? 1 : 40,
+          t => ({ x: ep.p1.x + t * (ep.p2.x - ep.p1.x), y: ep.p1.y + t * (ep.p2.y - ep.p1.y) })
+        );
+      }
+      if (getCircleParams(geomObj)) {
+        const c = getCircleParams(geomObj);
+        return solve1DRoots(
+          th => imp(c.cx + c.r * Math.cos(th), c.cy + c.r * Math.sin(th)),
+          0, Math.PI * 2,
+          th => ({ x: c.cx + c.r * Math.cos(th), y: c.cy + c.r * Math.sin(th) })
+        );
+      }
+    } catch {}
+  }
+  return pts;
+}
+
+function spawnDynamicIntersections(o1, o2) {
+  const pts = getIntersectionPair(o1, o2);
+  if (!pts.length) {
+    guide("🔍 Görünür aralıkta kesişim noktası bulunamadı.");
+    return;
+  }
+  const l1 = o1.fname || o1.lname || o1.raw;
+  const l2 = o2.fname || o2.lname || o2.raw;
+  pts.forEach((p, idx) => {
+    const name = nextPointName();
+    addObject({
+      type: "intersectPt",
+      name,
+      ref1: o1.id,
+      ref2: o2.id,
+      idx,
+      raw: `${name} = Kesiştir(${l1}, ${l2})`,
+      color: "#52f2c0",
+      labelMode: "nameVal"
+    });
+  });
+  guide(`✨ Harika! ${pts.length} canlı kesişim noktası oluşturuldu.`);
+}
+
+// Düzgün Çokgen Üretici
+function createRegularPolygon(p1Name, p2Name, n) {
+  const sides = Math.max(3, Math.min(24, Math.round(n)));
+  const verts = [p1Name, p2Name];
+  for (let k = 2; k < sides; k++) {
+    const vName = nextPointName();
+    addObject({
+      type: "regVertex",
+      name: vName,
+      p1: p1Name,
+      p2: p2Name,
+      n: sides,
+      index: k,
+      raw: `${vName} (Köşe ${k + 1})`,
+      labelMode: "name"
+    });
+    verts.push(vName);
+  }
+  addObject({
+    type: "polygon",
+    lname: nextFuncOrLineName(),
+    vertices: verts,
+    isRegular: true,
+    n: sides,
+    raw: `DüzgünÇokgen(${p1Name}, ${p2Name}, ${sides})`,
+    labelMode: "val"
+  });
+  guide(`${sides} kenarlı düzgün çokgen oluşturuldu.`);
+}
+
+// Cebir Girişi Ayrıştırıcı
+function parseAlgebraInput(rawText) {
+  const s = rawText.trim();
+  if (!s) return;
+
+  const regM = s.match(/^DüzgünÇokgen\s*\(\s*([A-Z]\w*)\s*,\s*([A-Z]\w*)\s*,\s*(\d+)\s*\)$/i);
+  if (regM) {
+    createRegularPolygon(regM[1].toUpperCase(), regM[2].toUpperCase(), +regM[3]);
+    return;
+  }
+
+  const intM = s.match(/^Kesiştir\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
+  if (intM) {
+    const findByRef = ref => {
+      const r = ref.trim();
+      return S.objects.find(o => o.fname === r || o.lname === r || o.name === r || o.raw === r);
+    };
+    const o1 = findByRef(intM[1]), o2 = findByRef(intM[2]);
+    if (!o1 || !o2) throw new Error("Nesne bulunamadı");
+    spawnDynamicIntersections(o1, o2);
+    return;
+  }
+
+  const vfM = s.match(/^VektörAlanı\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
+  if (vfM) {
+    compile(vfM[1]); compile(vfM[2]);
+    addObject({ type: "vecField", dx: vfM[1].trim(), dy: vfM[2].trim(), raw: `VektörAlanı(${vfM[1].trim()}, ${vfM[2].trim()})`, color: "#52f2c0" });
+    return;
+  }
+
+  const ptM = s.match(/^(?:([A-Z]\w*)\s*=\s*)?\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/);
+  if (ptM) {
+    const name = ptM[1] || nextPointName();
+    const x = compile(ptM[2])(0), y = compile(ptM[3])(0);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error("Geçersiz koordinat");
+    addObject({ type: "point", name, x: +x.toFixed(4), y: +y.toFixed(4), raw: `${name} = (${+x.toFixed(2)}, ${+y.toFixed(2)})`, labelMode: "nameVal" });
+    return;
+  }
+
+  const ineqM = s.match(/^y\s*(<=|>=|<|>|≤|≥)\s*(.+)$/i);
+  if (ineqM) {
+    const op = ineqM[1].replace("≤", "<=").replace("≥", ">=");
+    compile(ineqM[2]);
+    addObject({ type: "ineq", op, expr: ineqM[2].trim(), raw: `y ${op} ${ineqM[2].trim()}`, labelMode: "name" });
+    return;
+  }
+
+  const fnM = s.match(/^(?:([a-z])\s*\(\s*x\s*\)|y)\s*=\s*(.+)$/i);
+  if (fnM && !/(?<![a-zA-Z_])y(?![a-zA-Z_])/.test(fnM[2])) {
+    const fname = fnM[1] || nextFuncOrLineName();
+    const expr = fnM[2].trim();
+    compile(expr);
+    addObject({ type: "fn", fname, expr, raw: `${fname}(x) = ${expr}`, labelMode: "name" });
+    return;
+  }
+
+  if (s.includes("=")) {
+    const parts = s.split("=");
+    if (parts.length !== 2) throw new Error("Geçersiz eşitlik");
+    const expr = `(${parts[0].trim()}) - (${parts[1].trim()})`;
+    compile(expr);
+    addObject({ type: "implicit", lname: nextFuncOrLineName(), expr, raw: `${parts[0].trim()} = ${parts[1].trim()}`, labelMode: "name" });
+    return;
+  }
+
+  compile(s);
+  const fname = nextFuncOrLineName();
+  addObject({ type: "fn", fname, expr: s, raw: `${fname}(x) = ${s}`, labelMode: "name" });
+}
+
+// Nesne Yönetimi & Geri Alma
+function saveSnapshot() {
+  const snap = JSON.stringify(S.objects);
+  if (!isRestoring && undoStack[undoStack.length - 1] !== snap) {
+    undoStack.push(snap);
+    if (undoStack.length > 80) undoStack.shift();
+  }
+}
+
+function undo() {
+  if (undoStack.length < 2) return guide("Geri alınacak adım yok.");
+  undoStack.pop();
+  isRestoring = true;
+  S.objects = JSON.parse(undoStack[undoStack.length - 1]);
+  S.sel = null;
+  render();
+  isRestoring = false;
+  guide("Son işlem geri alındı.");
+}
+
+function addObject(obj) {
+  const color = obj.color || PALETTE[(nextId - 1) % PALETTE.length];
+  const defaultFill = (obj.type === "polygon" || obj.type === "integral" || obj.type === "angle") ? 0.24 : 0;
+  const item = {
+    id: nextId++,
+    visible: true,
+    width: 2.5,
+    pointSize: 5.5,
+    fillOpacity: defaultFill,
+    dash: "solid",
+    labelMode: "name",
+    labelDx: 10,
+    labelDy: -10,
+    trace: false,
+    ...obj,
+    color
+  };
+  S.objects.push(item);
+  S.sel = item.id;
+  render();
+  return item;
+}
+
+// Ölçüm & Etiket Metni
+function formatObjectValue(o) {
+  if (o.name) {
+    const p = getPointCoords(o.name);
+    return p ? `(${p.x.toFixed(2)}, ${p.y.toFixed(2)})` : "?";
+  }
+  if (o.type === "segment" || o.type === "vector") {
+    const ep = getLineEndpoints(o);
+    return ep ? `d = ${Math.hypot(ep.p2.x - ep.p1.x, ep.p2.y - ep.p1.y).toFixed(2)}` : "";
+  }
+  if (o.type === "circle") {
+    const c = getCircleParams(o);
+    return c ? `r = ${c.r.toFixed(2)}, Alan = ${(Math.PI * c.r * c.r).toFixed(2)}` : "";
+  }
+  if (o.type === "polygon") {
+    const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean);
+    if (pts.length >= 3) {
+      let area = 0, per = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const j = (i + 1) % pts.length;
+        area += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+        per += Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y);
+      }
+      return `Alan = ${(Math.abs(area) / 2).toFixed(2)}, Ç = ${per.toFixed(2)}`;
+    }
+  }
+  if (o.type === "angle") {
+    const a = getPointCoords(o.p1), b = getPointCoords(o.p2), c = getPointCoords(o.p3);
+    if (a && b && c) {
+      const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+      const cosA = (v1x * v2x + v1y * v2y) / (Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y) || 1);
+      const deg = Math.acos(Math.max(-1, Math.min(1, cosA))) * 180 / Math.PI;
+      return `${o.lname || "α"} = ${deg.toFixed(1)}°`;
+    }
+  }
+  if (o.type === "integral") return `Alan = ${o.area.toFixed(3)}`;
+  return "";
+}
+
+function getObjectLabelText(o) {
+  const mode = o.labelMode || "name";
+  if (mode === "hidden") return "";
+  const val = formatObjectValue(o);
+  const title = o.name || o.fname || o.lname || o.raw;
+  if (mode === "val") return val || title;
+  if (mode === "nameVal") return val ? `${title} ${val}` : title;
+  return title;
+}
+
+function getObjectAnchorWorld(o) {
+  if (o.name) return getPointCoords(o.name);
+  if (o.type === "segment" || o.type === "line" || o.type === "vector" || o.type === "perp" || o.type === "parallel" || o.type === "perpBisector" || o.type === "angleBisector") {
+    const ep = getLineEndpoints(o);
+    return ep ? { x: (ep.p1.x + ep.p2.x) / 2, y: (ep.p1.y + ep.p2.y) / 2 } : null;
+  }
+  if (o.type === "circle") {
+    const c = getCircleParams(o);
+    return c ? { x: c.cx + c.r * 0.707, y: c.cy + c.r * 0.707 } : null;
+  }
+  if (o.type === "polygon") {
+    const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean);
+    if (!pts.length) return null;
+    return { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length };
+  }
+  if (o.type === "angle") return getPointCoords(o.p2);
+  if (o.type === "integral") {
+    const mid = (o.a + o.b) / 2;
+    try { return { x: mid, y: compile(o.expr)(mid) / 2 }; } catch { return { x: mid, y: 0 }; }
+  }
+  if (o.type === "fn" || o.type === "ineq") {
+    try {
+      const f = compile(o.expr);
+      const wx = Math.max(toW(40, 0).x, Math.min(toW(W() - 40, 0).x, 1.5));
+      const wy = f(wx);
+      if (Number.isFinite(wy)) return { x: wx, y: wy };
+    } catch {}
+  }
+  if (o.type === "implicit") {
+    try {
+      const f = compile(o.expr);
+      for (let x = -4; x <= 4; x += 0.25) {
+        for (let y = 4; y >= -4; y -= 0.25) {
+          if (Math.abs(f(x, y)) < 0.35) return { x, y };
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
+// Canvas Çizim Motoru
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.parentElement.getBoundingClientRect();
+  cv.width = Math.max(1, r.width * dpr);
+  cv.height = Math.max(1, r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function drawGrid() {
+  const w = W(), h = H(), orig = toS(0, 0);
+  const isLight = S.theme === "light";
+  const minorCol = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.055)";
+  const majorCol = isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.12)";
+  const axisCol = isLight ? "rgba(15,23,42,0.45)" : "rgba(255,255,255,0.38)";
+  const lblCol = isLight ? "#64748b" : "#94a3b8";
+
+  const targetPx = 64;
+  const rawStep = targetPx / S.scale;
+  const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow;
+  const step = norm < 1.5 ? pow : norm < 3.5 ? 2 * pow : norm < 7.5 ? 5 * pow : 10 * pow;
+
+  const minW = toW(0, h), maxW = toW(w, 0);
+
+  if (S.gridMode === "polar") {
+    const maxR = Math.hypot(Math.max(Math.abs(minW.x), Math.abs(maxW.x)), Math.max(Math.abs(minW.y), Math.abs(maxW.y)));
+    ctx.strokeStyle = minorCol;
+    ctx.lineWidth = 1;
+    for (let r = step; r <= maxR; r += step) {
+      ctx.beginPath(); ctx.arc(orig.x, orig.y, r * S.scale, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let deg = 0; deg < 180; deg += 15) {
+      const rad = deg * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(orig.x - Math.cos(rad) * maxR * S.scale, orig.y + Math.sin(rad) * maxR * S.scale);
+      ctx.lineTo(orig.x + Math.cos(rad) * maxR * S.scale, orig.y - Math.sin(rad) * maxR * S.scale);
+      ctx.stroke();
+    }
+  } else if (S.gridMode === "isometric") {
+    const span = Math.max(w, h) * 1.5;
+    const sPx = step * S.scale;
+    ctx.strokeStyle = minorCol;
+    ctx.lineWidth = 1;
+    for (const ang of [Math.PI / 6, -Math.PI / 6, Math.PI / 2]) {
+      const nx = -Math.sin(ang), ny = Math.cos(ang);
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const count = Math.ceil(span / sPx);
+      for (let i = -count; i <= count; i++) {
+        const bx = orig.x + nx * i * sPx, by = orig.y + ny * i * sPx;
+        ctx.beginPath();
+        ctx.moveTo(bx - dx * span, by - dy * span);
+        ctx.lineTo(bx + dx * span, by + dy * span);
+        ctx.stroke();
+      }
+    }
+  } else {
+    ctx.lineWidth = 1;
+    const startX = Math.floor(minW.x / step) * step;
+    for (let x = startX; x <= maxW.x; x += step) {
+      const sx = toS(x, 0).x;
+      ctx.strokeStyle = Math.abs(x) < 1e-9 ? axisCol : minorCol;
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+    }
+    const startY = Math.floor(minW.y / step) * step;
+    for (let y = startY; y <= maxW.y; y += step) {
+      const sy = toS(0, y).y;
+      ctx.strokeStyle = Math.abs(y) < 1e-9 ? axisCol : minorCol;
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+    }
+  }
+
+  // Ana Eksenler ve Sayılar
+  ctx.strokeStyle = axisCol;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, orig.y); ctx.lineTo(w, orig.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(orig.x, 0); ctx.lineTo(orig.x, h); ctx.stroke();
+
+  ctx.fillStyle = lblCol;
+  ctx.font = "11px Inter, system-ui, sans-serif";
+  const dec = step < 1 ? Math.max(1, -Math.floor(Math.log10(step))) : 0;
+  for (let x = Math.floor(minW.x / step) * step; x <= maxW.x; x += step) {
+    if (Math.abs(x) < 1e-9) continue;
+    const sx = toS(x, 0).x;
+    ctx.fillText(x.toFixed(dec), sx - 8, Math.min(h - 6, Math.max(14, orig.y + 14)));
+  }
+  for (let y = Math.floor(minW.y / step) * step; y <= maxW.y; y += step) {
+    if (Math.abs(y) < 1e-9) continue;
+    const sy = toS(0, y).y;
+    ctx.fillText(y.toFixed(dec), Math.min(w - 28, Math.max(6, orig.x + 6)), sy + 4);
+  }
+}
+
+function drawArrowHead(x1, y1, x2, y2, size = 10) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - size * Math.cos(ang - 0.38), y2 - size * Math.sin(ang - 0.38));
+  ctx.lineTo(x2 - size * Math.cos(ang + 0.38), y2 - size * Math.sin(ang + 0.38));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function draw() {
+  const w = W(), h = H(), orig = toS(0, 0);
+  const isLight = S.theme === "light";
+  ctx.clearRect(0, 0, w, h);
+  drawGrid();
+  labelHitBoxes.clear();
+
+  // İzler
+  for (const t of S.traces) {
+    const sp = toS(t.x, t.y);
+    ctx.fillStyle = getRenderColor(t.color) + "55";
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Nesneler
+  for (const ob of S.objects) {
+    if (!ob.visible) continue;
+    const col = getRenderColor(ob.color);
+    const isSel = S.sel === ob.id;
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = (ob.width || 2.5) + (isSel ? 1.2 : 0);
+    if (ob.dash === "dashed") ctx.setLineDash([7, 5]);
+    else if (ob.dash === "dotted") ctx.setLineDash([2, 4]);
+
+    if (ob.type === "fn") {
+      try {
+        const f = compile(ob.expr);
+        ctx.beginPath();
+        let pen = false, prevY = null;
+        for (let px = 0; px <= w; px += 2) {
+          const x = toW(px, 0).x, y = f(x);
+          if (!Number.isFinite(y) || Math.abs(y) > 2000) { pen = false; prevY = null; continue; }
+          const py = toS(x, y).y;
+          if (prevY !== null && Math.abs(py - prevY) > h * 0.7) pen = false;
+          if (!pen) { ctx.moveTo(px, py); pen = true; } else ctx.lineTo(px, py);
+          prevY = py;
+        }
+        ctx.stroke();
+      } catch {}
+    } else if (ob.type === "ineq") {
+      try {
+        const f = compile(ob.expr);
+        const isLower = ob.op.startsWith("<");
+        ctx.fillStyle = col + "26";
+        ctx.beginPath();
+        ctx.moveTo(0, isLower ? h : 0);
+        for (let px = 0; px <= w; px += 3) {
+          const x = toW(px, 0).x, y = f(x);
+          const py = Number.isFinite(y) ? Math.max(-20, Math.min(h + 20, toS(x, y).y)) : (isLower ? h : 0);
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(w, isLower ? h : 0);
+        ctx.closePath();
+        ctx.fill();
+      } catch {}
+    } else if (ob.type === "implicit") {
+      try {
+        const f = compile(ob.expr);
+        const step = 7;
+        const cols = Math.ceil(w / step), rows = Math.ceil(h / step);
+        const vals = Array.from({ length: rows + 1 }, (_, r) =>
+          Array.from({ length: cols + 1 }, (_, c) => {
+            const wp = toW(c * step, r * step);
+            return f(wp.x, wp.y);
+          })
+        );
+        ctx.beginPath();
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const v00 = vals[r][c], v10 = vals[r][c + 1], v11 = vals[r + 1][c + 1], v01 = vals[r + 1][c];
+            if (![v00, v10, v11, v01].every(Number.isFinite)) continue;
+            const pts = [];
+            const interp = (a, b, va, vb) => a + (b - a) * (va / (va - vb || 1e-12));
+            if ((v00 <= 0) !== (v10 <= 0)) pts.push({ x: interp(c * step, (c + 1) * step, v00, v10), y: r * step });
+            if ((v10 <= 0) !== (v11 <= 0)) pts.push({ x: (c + 1) * step, y: interp(r * step, (r + 1) * step, v10, v11) });
+            if ((v01 <= 0) !== (v11 <= 0)) pts.push({ x: interp(c * step, (c + 1) * step, v01, v11), y: (r + 1) * step });
+            if ((v00 <= 0) !== (v01 <= 0)) pts.push({ x: c * step, y: interp(r * step, (r + 1) * step, v00, v01) });
+            if (pts.length >= 2) { ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); }
+          }
+        }
+        ctx.stroke();
+      } catch {}
+    } else if (ob.type === "segment" || ob.type === "vector") {
+      const ep = getLineEndpoints(ob);
+      if (ep) {
+        const s1 = toS(ep.p1.x, ep.p1.y), s2 = toS(ep.p2.x, ep.p2.y);
+        ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+        if (ob.type === "vector") { ctx.setLineDash([]); drawArrowHead(s1.x, s1.y, s2.x, s2.y, 11); }
+      }
+    } else if (ob.type === "line" || ob.type === "perp" || ob.type === "parallel" || ob.type === "perpBisector" || ob.type === "angleBisector") {
+      const ep = getLineEndpoints(ob);
+      if (ep) {
+        const s1 = toS(ep.p1.x, ep.p1.y), s2 = toS(ep.p2.x, ep.p2.y);
+        const dx = s2.x - s1.x, dy = s2.y - s1.y, len = Math.hypot(dx, dy);
+        if (len > 1e-6) {
+          const span = Math.max(w, h) * 2;
+          ctx.beginPath();
+          ctx.moveTo(s1.x - (dx / len) * span, s1.y - (dy / len) * span);
+          ctx.lineTo(s1.x + (dx / len) * span, s1.y + (dy / len) * span);
+          ctx.stroke();
+        }
+      }
+    } else if (ob.type === "circle") {
+      const c = getCircleParams(ob);
+      if (c && Number.isFinite(c.r)) {
+        const sc = toS(c.cx, c.cy);
+        const alpha = ob.fillOpacity ?? 0;
+        ctx.beginPath(); ctx.arc(sc.x, sc.y, c.r * S.scale, 0, Math.PI * 2);
+        if (alpha > 0) {
+          ctx.fillStyle = col + Math.round(alpha * 255).toString(16).padStart(2, "0");
+          ctx.fill();
+        }
+        ctx.stroke();
+      }
+    } else if (ob.type === "polygon") {
+      const pts = ob.vertices.map(v => getPointCoords(v)).filter(Boolean).map(p => toS(p.x, p.y));
+      if (pts.length >= 3) {
+        const alpha = ob.fillOpacity ?? 0.24;
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        if (alpha > 0) {
+          ctx.fillStyle = col + Math.round(alpha * 255).toString(16).padStart(2, "0");
+          ctx.fill();
+        }
+        ctx.stroke();
+      }
+    } else if (ob.type === "angle") {
+      const a = getPointCoords(ob.p1), b = getPointCoords(ob.p2), c = getPointCoords(ob.p3);
+      if (a && b && c) {
+        const sb = toS(b.x, b.y);
+        const a1 = Math.atan2(-(a.y - b.y), a.x - b.x);
+        const a2 = Math.atan2(-(c.y - b.y), c.x - b.x);
+        const alpha = ob.fillOpacity ?? 0.24;
+        ctx.beginPath(); ctx.moveTo(sb.x, sb.y); ctx.arc(sb.x, sb.y, 26, a2, a1, false); ctx.closePath();
+        if (alpha > 0) {
+          ctx.fillStyle = col + Math.round(alpha * 255).toString(16).padStart(2, "0");
+          ctx.fill();
+        }
+        ctx.stroke();
+      }
+    } else if (ob.type === "integral") {
+      try {
+        const f = compile(ob.expr);
+        const alpha = ob.fillOpacity ?? 0.24;
+        ctx.fillStyle = col + Math.round(alpha * 255).toString(16).padStart(2, "0");
+        ctx.beginPath(); ctx.moveTo(toS(ob.a, 0).x, orig.y);
+        for (let i = 0; i <= 200; i++) {
+          const x = ob.a + (ob.b - ob.a) * i / 200, y = f(x);
+          if (Number.isFinite(y)) { const sp = toS(x, y); ctx.lineTo(sp.x, sp.y); }
+        }
+        ctx.lineTo(toS(ob.b, 0).x, orig.y); ctx.closePath(); ctx.fill();
+      } catch {}
+    } else if (ob.type === "vecField") {
+      try {
+        const fdx = compile(ob.dx), fdy = compile(ob.dy);
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1.4;
+        for (let px = 30; px < w; px += 44) {
+          for (let py = 30; py < h; py += 44) {
+            const wp = toW(px, py);
+            const vx = fdx(wp.x, wp.y), vy = fdy(wp.x, wp.y);
+            const mag = Math.hypot(vx, vy);
+            if (!Number.isFinite(mag) || mag < 1e-6) continue;
+            const len = Math.min(22, 6 + Math.log1p(mag) * 6);
+            const ex = px + (vx / mag) * len, ey = py - (vy / mag) * len;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+            drawArrowHead(px, py, ex, ey, 5);
+          }
+        }
+      } catch {}
+    }
+    ctx.restore();
+  }
+
+  // Noktalar (Üst Katman)
+  for (const ob of S.objects) {
+    if (!ob.visible || !ob.name) continue;
+    const p = getPointCoords(ob.name);
+    if (!p) continue;
+    if (ob.trace) S.traces.push({ x: p.x, y: p.y, color: ob.color });
+    const sp = toS(p.x, p.y);
+    const col = getRenderColor(ob.color);
+    const sel = S.sel === ob.id;
+    const baseR = ob.pointSize || 5.5;
+
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.strokeStyle = isLight ? "#ffffff" : "#110922";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sel ? baseR + 1.5 : baseR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Tüm Nesnelerin Etiketleri (54px Yarıçap Sınırı & Sürükleme Rehber Çemberi)
+  for (const ob of S.objects) {
+    if (!ob.visible) continue;
+    const text = getObjectLabelText(ob);
+    if (!text) continue;
+    const anchorW = getObjectAnchorWorld(ob);
+    if (!anchorW) continue;
+    const anchorS = toS(anchorW.x, anchorW.y);
+    const dx = ob.labelDx ?? 10, dy = ob.labelDy ?? -10;
+    const lx = anchorS.x + dx, ly = anchorS.y + dy;
+
+    if (S.dragLabel === ob.id) {
+      ctx.save();
+      ctx.strokeStyle = getRenderColor(ob.color) + "66";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(anchorS.x, anchorS.y, LABEL_RADIUS_MAX, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(anchorS.x, anchorS.y); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.font = "600 12px Inter, system-ui, sans-serif";
+    const tw = ctx.measureText(text).width;
+    const padX = 6, boxH = 20, boxW = tw + padX * 2;
+    const bx = lx - 4, by = ly - 14;
+    ctx.fillStyle = isLight ? "rgba(255,255,255,0.9)" : "rgba(17,9,34,0.84)";
+    ctx.strokeStyle = S.sel === ob.id ? getRenderColor(ob.color) : (isLight ? "rgba(15,23,42,0.16)" : "rgba(255,255,255,0.15)");
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isLight ? "#0f172a" : "#f8fafc";
+    ctx.fillText(text, lx + 2, ly);
+    ctx.restore();
+
+    labelHitBoxes.set(ob.id, { x: bx, y: by, w: boxW, h: boxH, anchorS });
+  }
+
+  // Canlı Hayalet Önizleme (Çok adımlı araçlarda)
+  if (S.pending.length > 0 && S.mouseWorld) {
+    const mS = toS(S.mouseWorld.x, S.mouseWorld.y);
+    ctx.save();
+    ctx.strokeStyle = getRenderColor("#c77dff");
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 2;
+    if (["segment", "line", "vector", "perpBisector"].includes(S.tool)) {
+      const p1 = getPointCoords(S.pending[0]);
+      if (p1) {
+        const s1 = toS(p1.x, p1.y);
+        ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(mS.x, mS.y); ctx.stroke();
+      }
+    } else if (S.tool === "circle") {
+      const c = getPointCoords(S.pending[0]);
+      if (c) {
+        const sc = toS(c.x, c.y);
+        const r = Math.hypot(mS.x - sc.x, mS.y - sc.y);
+        ctx.beginPath(); ctx.arc(sc.x, sc.y, r, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (S.tool === "polygon" || S.tool === "regPolygon") {
+      const pts = S.pending.map(n => getPointCoords(n)).filter(Boolean).map(p => toS(p.x, p.y));
+      if (pts.length >= 1) {
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.lineTo(mS.x, mS.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Mıknatıs Vurgusu
+  if (S.snapTarget) {
+    const sp = toS(S.snapTarget.x, S.snapTarget.y);
+    ctx.save();
+    ctx.strokeStyle = "#52f2c0";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Seçim ve Hit-Testing
+function hitTestPoint(px, py) {
+  for (let i = S.objects.length - 1; i >= 0; i--) {
+    const o = S.objects[i];
+    if (!o.visible || !o.name) continue;
+    const p = getPointCoords(o.name);
+    if (!p) continue;
+    const sp = toS(p.x, p.y);
+    if (Math.hypot(sp.x - px, sp.y - py) <= 13) return o;
+  }
+  return null;
+}
+
+function hitTestLabel(px, py) {
+  const entries = Array.from(labelHitBoxes.entries()).reverse();
+  for (const [id, box] of entries) {
+    if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+      return S.objects.find(o => o.id === id) || null;
+    }
+  }
+  return null;
+}
+
+function distToSegmentPx(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+  if (l2 < 1e-6) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function hitTestObject(px, py) {
+  const pt = hitTestPoint(px, py);
+  if (pt) return pt;
+  const wp = toW(px, py);
+  for (let i = S.objects.length - 1; i >= 0; i--) {
+    const o = S.objects[i];
+    if (!o.visible) continue;
+    if (o.type === "fn") {
+      try {
+        const y = compile(o.expr)(wp.x);
+        if (Number.isFinite(y) && Math.abs(toS(wp.x, y).y - py) <= 10) return o;
+      } catch {}
+    } else if (o.type === "implicit") {
+      try {
+        const f = compile(o.expr);
+        const h = 0.02;
+        const v = f(wp.x, wp.y);
+        const gx = (f(wp.x + h, wp.y) - f(wp.x - h, wp.y)) / (2 * h);
+        const gy = (f(wp.x, wp.y + h) - f(wp.x, wp.y - h)) / (2 * h);
+        const grad = Math.hypot(gx, gy) || 1;
+        if ((Math.abs(v) / grad) * S.scale <= 11) return o;
+      } catch {}
+    } else if (o.type === "circle") {
+      const c = getCircleParams(o);
+      if (c && Math.abs(Math.hypot(wp.x - c.cx, wp.y - c.cy) - c.r) * S.scale <= 10) return o;
+    } else if (getLineEndpoints(o)) {
+      const ep = getLineEndpoints(o);
+      const s1 = toS(ep.p1.x, ep.p1.y), s2 = toS(ep.p2.x, ep.p2.y);
+      if (o.type === "segment" || o.type === "vector") {
+        if (distToSegmentPx(px, py, s1.x, s1.y, s2.x, s2.y) <= 10) return o;
+      } else {
+        const dx = s2.x - s1.x, dy = s2.y - s1.y, len = Math.hypot(dx, dy);
+        if (len > 1e-6 && Math.abs((px - s1.x) * dy - (py - s1.y) * dx) / len <= 10) return o;
+      }
+    } else if (o.type === "polygon") {
+      const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean).map(p => toS(p.x, p.y));
+      for (let k = 0; k < pts.length; k++) {
+        const n = (k + 1) % pts.length;
+        if (distToSegmentPx(px, py, pts[k].x, pts[k].y, pts[n].x, pts[n].y) <= 10) return o;
+      }
+    }
+  }
+  return null;
+}
+
+function getOrCreatePointAt(px, py) {
+  const existing = hitTestPoint(px, py);
+  if (existing) return existing.name;
+  const wp = toW(px, py);
+  const x = S.snap ? Math.round(wp.x * 2) / 2 : +wp.x.toFixed(2);
+  const y = S.snap ? Math.round(wp.y * 2) / 2 : +wp.y.toFixed(2);
+  const name = nextPointName();
+  addObject({ type: "point", name, x, y, raw: `${name} = (${x}, ${y})`, labelMode: "nameVal" });
+  return name;
+}
+
+// Adım Rozeti & Araç Yönetimi
+const TOOL_STEPS = {
+  point: ["Nokta koymak için tuvale tıklayın"],
+  segment: ["Adım 1/2: Başlangıç noktasını seçin", "Adım 2/2: Bitiş noktasını seçin"],
+  line: ["Adım 1/2: Doğru üzerindeki 1. noktayı seçin", "Adım 2/2: 2. noktayı seçin"],
+  vector: ["Adım 1/2: Vektör başlangıcını seçin", "Adım 2/2: Vektör bitişini seçin"],
+  circle: ["Adım 1/2: Çember merkezini seçin", "Adım 2/2: Çember üzerindeki noktayı seçin"],
+  polygon: ["Köşeleri sırayla tıklayın (bitirmek için ilk noktaya tıklayın)"],
+  regPolygon: ["Adım 1/2: İlk köşe noktasını seçin", "Adım 2/2: İkinci köşe noktasını seçin"],
+  intersect: ["Adım 1/2: Kesiştirilecek 1. nesneye tıklayın", "Adım 2/2: Kesiştirilecek 2. nesneye tıklayın"],
+  midpoint: ["Adım 1/2: 1. noktayı seçin", "Adım 2/2: 2. noktayı seçin"],
+  perp: ["Adım 1/2: Geçeceği noktayı seçin", "Adım 2/2: Dik olunacak doğruya tıklayın"],
+  parallel: ["Adım 1/2: Geçeceği noktayı seçin", "Adım 2/2: Paralel olunacak doğruya tıklayın"],
+  perpBisector: ["Adım 1/2: 1. noktayı seçin", "Adım 2/2: 2. noktayı seçin"],
+  angle: ["Adım 1/3: 1. kenar noktası", "Adım 2/3: Köşe noktası", "Adım 3/3: 2. kenar noktası"],
+  angleBisector: ["Adım 1/3: 1. kenar noktası", "Adım 2/3: Köşe noktası", "Adım 3/3: 2. kenar noktası"]
+};
+
+function updateStepBadge() {
+  const badge = $("stepBadge");
+  const steps = TOOL_STEPS[S.tool];
+  if (!steps || S.tool === "move") { badge.classList.remove("open"); return; }
+  const idx = Math.min(S.pending.length, steps.length - 1);
+  $("stepText").textContent = steps[idx];
+  badge.classList.add("open");
+}
+
+function setTool(t) {
+  S.tool = t;
+  S.pending = [];
+  document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
+  document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
+  cv.style.cursor = t === "move" ? "grab" : "crosshair";
+  updateStepBadge();
+  draw();
+}
+
+// Modal Prompt Yardımcısı
+function openPromptModal(title, label, defaultVal) {
+  return new Promise(resolve => {
+    $("promptTitle").textContent = title;
+    $("promptLabel").textContent = label;
+    $("promptInput").value = defaultVal ?? "";
+    $("promptModal").classList.add("open");
+    $("promptInput").focus();
+    $("promptInput").select();
+    const cleanup = val => {
+      $("promptModal").classList.remove("open");
+      $("okPromptBtn").onclick = null;
+      $("cancelPromptBtn").onclick = null;
+      $("closePromptBtn").onclick = null;
+      resolve(val);
+    };
+    $("okPromptBtn").onclick = () => cleanup($("promptInput").value);
+    $("cancelPromptBtn").onclick = () => cleanup(null);
+    $("closePromptBtn").onclick = () => cleanup(null);
+    $("promptInput").onkeydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); cleanup($("promptInput").value); }
+      if (e.key === "Escape") cleanup(null);
+    };
+  });
+}
+
+// Fare & Dokunmatik Etkileşimleri
+cv.addEventListener("pointerdown", async e => {
+  if (e.button === 2) return;
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const wp = toW(px, py);
+  S.lastX = wp.x;
+
+  if (S.tool === "move") {
+    const lblObj = hitTestLabel(px, py);
+    if (lblObj) {
+      S.dragLabel = lblObj.id;
+      S.sel = lblObj.id;
+      render();
+      return;
+    }
+    const pt = hitTestPoint(px, py);
+    if (pt && pt.type === "point") {
+      S.dragPoint = pt;
+      S.sel = pt.id;
+      render();
+      return;
+    }
+    const hit = hitTestObject(px, py);
+    S.sel = hit ? hit.id : null;
+    S.panStart = { px, py, ox: S.ox, oy: S.oy };
+    cv.style.cursor = "grabbing";
+    render();
+    return;
+  }
+
+  if (S.tool === "point") {
+    getOrCreatePointAt(px, py);
+    return;
+  }
+
+  if (S.tool === "intersect") {
+    const hit = hitTestObject(px, py);
+    if (!hit || hit.name) {
+      guide("Kesiştirmek için bir doğru, çember veya fonksiyon eğrisine tıklayın.");
+      return;
+    }
+    S.pending.push(hit.id);
+    S.sel = hit.id;
+    updateStepBadge();
+    if (S.pending.length === 2) {
+      const o1 = S.objects.find(x => x.id === S.pending[0]);
+      const o2 = S.objects.find(x => x.id === S.pending[1]);
+      S.pending = [];
+      spawnDynamicIntersections(o1, o2);
+      setTool("move");
+    } else {
+      guide(`1. nesne seçildi (${hit.fname || hit.lname || hit.raw}). Şimdi 2. nesneye tıklayın.`);
+      draw();
+    }
+    return;
+  }
+
+  if (S.tool === "perp" || S.tool === "parallel") {
+    if (S.pending.length === 0) {
+      const pName = getOrCreatePointAt(px, py);
+      S.pending.push(pName);
+      updateStepBadge();
+    } else {
+      const hit = hitTestObject(px, py);
+      const ep = getLineEndpoints(hit);
+      if (!ep) { guide("Lütfen referans bir doğru veya doğru parçasına tıklayın."); return; }
+      const ptName = S.pending[0];
+      const lname = nextFuncOrLineName();
+      const lref = hit.lname || hit.raw;
+      addObject({
+        type: S.tool,
+        lname,
+        pt: ptName,
+        lineRef: lref,
+        raw: `${lname}: ${S.tool === "perp" ? "Dik" : "Paralel"}(${ptName}, ${lref})`,
+        labelMode: "name"
+      });
+      setTool("move");
+    }
+    return;
+  }
+
+  const pName = getOrCreatePointAt(px, py);
+
+  if (S.tool === "polygon") {
+    if (S.pending.length >= 3 && pName === S.pending[0]) {
+      const lname = nextFuncOrLineName();
+      addObject({ type: "polygon", lname, vertices: [...S.pending], raw: `Çokgen(${S.pending.join(", ")})`, labelMode: "val" });
+      setTool("move");
+      return;
+    }
+    if (!S.pending.includes(pName)) S.pending.push(pName);
+    updateStepBadge();
+    draw();
+    return;
+  }
+
+  S.pending.push(pName);
+  updateStepBadge();
+
+  if (S.tool === "regPolygon" && S.pending.length === 2) {
+    const [p1, p2] = S.pending;
+    S.pending = [];
+    const ans = await openPromptModal("Düzgün Çokgen", "Kenar Sayısı (3 - 24):", "6");
+    if (ans !== null) createRegularPolygon(p1, p2, +ans || 6);
+    setTool("move");
+    return;
+  }
+
+  if (["segment", "line", "vector", "circle", "midpoint", "perpBisector"].includes(S.tool) && S.pending.length === 2) {
+    const [p1, p2] = S.pending;
+    const lname = nextFuncOrLineName();
+    if (S.tool === "midpoint") {
+      const mName = nextPointName();
+      addObject({ type: "midpoint", name: mName, p1, p2, raw: `${mName} = OrtaNokta(${p1}, ${p2})`, labelMode: "nameVal" });
+    } else if (S.tool === "circle") {
+      addObject({ type: "circle", lname, center: p1, edge: p2, raw: `${lname}: Çember(${p1}, ${p2})`, labelMode: "val" });
+    } else if (S.tool === "perpBisector") {
+      addObject({ type: "perpBisector", lname, p1, p2, raw: `${lname}: OrtaDikme(${p1}, ${p2})`, labelMode: "name" });
+    } else {
+      const tr = { segment: "Parça", line: "Doğru", vector: "Vektör" }[S.tool];
+      addObject({ type: S.tool, lname, p1, p2, raw: `${lname}: ${tr}(${p1}, ${p2})`, labelMode: S.tool === "segment" ? "val" : "name" });
+    }
+    setTool("move");
+    return;
+  }
+
+  if ((S.tool === "angle" || S.tool === "angleBisector") && S.pending.length === 3) {
+    const [p1, p2, p3] = S.pending;
+    const lname = nextFuncOrLineName();
+    if (S.tool === "angle") {
+      addObject({ type: "angle", lname: "α", p1, p2, p3, raw: `Açı(${p1}, ${p2}, ${p3})`, labelMode: "val" });
+    } else {
+      addObject({ type: "angleBisector", lname, p1, p2, p3, raw: `${lname}: Açıortay(${p1}, ${p2}, ${p3})`, labelMode: "name" });
+    }
+    setTool("move");
+  }
+});
+
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const wp = toW(px, py);
+  S.mouseWorld = wp;
+  $("coordHud").textContent = `x: ${wp.x.toFixed(2)}, y: ${wp.y.toFixed(2)}`;
+
+  if (S.dragLabel) {
+    const ob = S.objects.find(o => o.id === S.dragLabel);
+    const box = labelHitBoxes.get(S.dragLabel);
+    if (ob && box) {
+      let dx = px - box.anchorS.x, dy = py - box.anchorS.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > LABEL_RADIUS_MAX) {
+        dx = (dx / dist) * LABEL_RADIUS_MAX;
+        dy = (dy / dist) * LABEL_RADIUS_MAX;
+      }
+      ob.labelDx = Math.round(dx);
+      ob.labelDy = Math.round(dy);
+      draw();
+    }
+    return;
+  }
+
+  if (S.dragPoint) {
+    const nx = S.snap ? Math.round(wp.x * 2) / 2 : +wp.x.toFixed(2);
+    const ny = S.snap ? Math.round(wp.y * 2) / 2 : +wp.y.toFixed(2);
+    S.dragPoint.x = nx;
+    S.dragPoint.y = ny;
+    S.dragPoint.raw = `${S.dragPoint.name} = (${nx}, ${ny})`;
+    render();
+    return;
+  }
+
+  if (S.panStart) {
+    S.ox = S.panStart.ox + (px - S.panStart.px);
+    S.oy = S.panStart.oy + (py - S.panStart.py);
+    draw();
+    return;
+  }
+
+  const nearPt = hitTestPoint(px, py);
+  S.snapTarget = nearPt ? getPointCoords(nearPt.name) : null;
+  if (S.tool === "move") {
+    cv.style.cursor = (hitTestLabel(px, py) || nearPt) ? "pointer" : "grab";
+  }
+  if (S.pending.length > 0 || S.snapTarget) draw();
+});
+
+window.addEventListener("pointerup", () => {
+  if (S.dragLabel || S.dragPoint) {
+    S.dragLabel = null;
+    S.dragPoint = null;
+    render();
+  }
+  if (S.panStart) {
+    S.panStart = null;
+    if (S.tool === "move") cv.style.cursor = "grab";
+  }
+});
+
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const before = toW(px, py);
+  const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+  S.scale = Math.max(12, Math.min(260, S.scale * factor));
+  const after = toS(before.x, before.y);
+  S.ox += px - after.x;
+  S.oy += py - after.y;
+  draw();
+}, { passive: false });
+
+// Sağ Tık Bağlam Menüsü
+cv.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const target = hitTestLabel(px, py) || hitTestObject(px, py);
+  const menu = $("ctxMenu");
+  menu.innerHTML = "";
+  if (target) {
+    S.sel = target.id;
+    render();
+    const items = [
+      { label: "✎ İsmi / Etiketi Düzenle", fn: () => renameObject(target) },
+      { label: "⌖ Etiket Konumunu Sıfırla", fn: () => { target.labelDx = 10; target.labelDy = -10; render(); } },
+      { label: "📋 Çoğalt", fn: () => duplicateObject(target) },
+      { label: target.visible ? "👁 Gizle" : "👁 Göster", fn: () => { target.visible = !target.visible; render(); } },
+      { label: "🗑 Sil", fn: () => { S.objects = S.objects.filter(x => x.id !== target.id); render(); } }
+    ];
+    for (const it of items) {
+      const b = document.createElement("button");
+      b.className = "ctx-item"; b.textContent = it.label;
+      b.onclick = () => { menu.classList.remove("open"); it.fn(); };
+      menu.appendChild(b);
+    }
+  } else {
+    const b1 = document.createElement("button");
+    b1.className = "ctx-item"; b1.textContent = "• Buraya Nokta Ekle";
+    b1.onclick = () => { menu.classList.remove("open"); getOrCreatePointAt(px, py); };
+    const b2 = document.createElement("button");
+    b2.className = "ctx-item"; b2.textContent = "↺ Görünümü Sıfırla";
+    b2.onclick = () => { menu.classList.remove("open"); S.ox = 0; S.oy = 0; S.scale = 48; draw(); };
+    menu.append(b1, b2);
+  }
+  menu.style.left = Math.min(window.innerWidth - 210, e.clientX) + "px";
+  menu.style.top = Math.min(window.innerHeight - 190, e.clientY) + "px";
+  menu.classList.add("open");
+});
+
+window.addEventListener("click", e => {
+  if (!e.target.closest("#ctxMenu")) $("ctxMenu").classList.remove("open");
+  if (!e.target.closest(".dd-wrap")) document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
+});
+
+// İsim Değiştirme & Çoğaltma
+async function renameObject(ob) {
+  const cur = ob.name || ob.fname || ob.lname || "";
+  const ans = await openPromptModal("Nesne İsmini Değiştir", "Yeni ad (örn. P1, h, d1):", cur);
+  if (!ans || !ans.trim()) return;
+  const clean = ans.trim().replace(/\s+/g, "");
+  if (ob.name) {
+    const oldName = ob.name;
+    ob.name = clean;
+    ob.raw = ob.raw.replace(new RegExp(`^${oldName}\\b`), clean);
+    for (const other of S.objects) {
+      if (other.p1 === oldName) other.p1 = clean;
+      if (other.p2 === oldName) other.p2 = clean;
+      if (other.p3 === oldName) other.p3 = clean;
+      if (other.pt === oldName) other.pt = clean;
+      if (other.center === oldName) other.center = clean;
+      if (other.edge === oldName) other.edge = clean;
+      if (Array.isArray(other.vertices)) other.vertices = other.vertices.map(v => v === oldName ? clean : v);
+    }
+  } else if (ob.fname) {
+    ob.fname = clean;
+    ob.raw = `${clean}(x) = ${ob.expr}`;
+  } else {
+    ob.lname = clean;
+  }
+  render();
+}
+
+function duplicateObject(ob) {
+  const copy = JSON.parse(JSON.stringify(ob));
+  delete copy.id;
+  if (copy.type === "point") {
+    copy.name = nextPointName();
+    copy.x += 0.5; copy.y += 0.5;
+    copy.raw = `${copy.name} = (${copy.x}, ${copy.y})`;
+  } else if (copy.fname) {
+    copy.fname = nextFuncOrLineName();
+    copy.raw = `${copy.fname}(x) = ${copy.expr}`;
+  }
+  addObject(copy);
+}
+
+// Sol Cebir Listesi & Stil Çubuğu
+function getObjIcon(o) {
+  if (o.name) return "📍";
+  if (o.type === "fn") return "📈";
+  if (o.type === "implicit") return "🌀";
+  if (o.type === "circle") return "⭕";
+  if (o.type === "polygon") return o.isRegular ? "⬡" : "🔷";
+  if (o.type === "segment" || o.type === "line" || o.type === "vector") return "📏";
+  if (o.type === "integral") return "∫";
+  return "✨";
+}
+
+function renderList() {
+  const q = $("filterInput").value.trim().toLowerCase();
+  const list = $("objList");
+  list.innerHTML = "";
+  const shown = S.objects.filter(o => !q || (o.raw || "").toLowerCase().includes(q) || (o.name || "").toLowerCase().includes(q));
+  $("objCount").textContent = `${S.objects.length} nesne`;
+
+  if (!shown.length) {
+    list.innerHTML = `<div class="empty">Görüntülenecek nesne yok.<br>Yukarıdan bir denklem yazın veya araç seçin.</div>`;
+    return;
+  }
+
+  for (const ob of shown) {
+    const row = document.createElement("div");
+    row.className = "obj-item" + (S.sel === ob.id ? " sel" : "");
+    row.onclick = e => {
+      if (e.target.closest("button")) return;
+      S.sel = ob.id;
+      render();
+    };
+
+    const dot = document.createElement("div");
+    dot.className = "dot";
+    dot.style.background = getRenderColor(ob.color);
+
+    const txt = document.createElement("div");
+    txt.className = "obj-text";
+    const val = formatObjectValue(ob);
+    txt.innerHTML = `<div class="obj-raw">${getObjIcon(ob)} ${ob.raw}</div>${val ? `<div class="obj-val">${val}</div>` : ""}`;
+
+    const visBtn = document.createElement("button");
+    visBtn.className = "ib"; visBtn.textContent = ob.visible ? "👁" : "🚫";
+    visBtn.onclick = () => { ob.visible = !ob.visible; render(); };
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "ib"; delBtn.textContent = "✕";
+    delBtn.onclick = () => { S.objects = S.objects.filter(x => x.id !== ob.id); if (S.sel === ob.id) S.sel = null; render(); };
+
+    row.append(dot, txt, visBtn, delBtn);
+    list.appendChild(row);
+  }
+}
+
+function updateStyleBar() {
+  const bar = $("styleBar");
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) { bar.classList.remove("open"); return; }
+  bar.classList.add("open");
+
+  const sw = $("swatches");
+  sw.innerHTML = "";
+  for (const c of PALETTE) {
+    const d = document.createElement("div");
+    d.className = "swatch" + (ob.color === c ? " on" : "");
+    d.style.background = getRenderColor(c);
+    d.onclick = () => { ob.color = c; render(); };
+    sw.appendChild(d);
+  }
+  const isPt = !!ob.name;
+  $("dashBtn").style.display = isPt ? "none" : "inline-block";
+  $("dashBtn").textContent = ob.dash === "dashed" ? "- - Kesikli" : ob.dash === "dotted" ? "··· Noktalı" : "─── Düz";
+
+  const sz = isPt ? (ob.pointSize || 5.5) : (ob.width || 2.5);
+  $("sizeRange").min = isPt ? "3" : "1";
+  $("sizeRange").max = isPt ? "11" : "7";
+  $("sizeRange").value = sz;
+  $("sizeVal").textContent = sz + "px";
+
+  const canFill = ["polygon", "circle", "integral", "angle"].includes(ob.type);
+  $("fillWrap").style.display = canFill ? "inline-flex" : "none";
+  if (canFill) {
+    const fVal = ob.fillOpacity ?? (ob.type === "circle" ? 0 : 0.24);
+    $("fillRange").value = fVal;
+    $("fillVal").textContent = Math.round(fVal * 100) + "%";
+  }
+
+  $("traceBtn").classList.toggle("on", !!ob.trace);
+}
+
+$("dashBtn").onclick = () => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) return;
+  const order = ["solid", "dashed", "dotted"];
+  ob.dash = order[(order.indexOf(ob.dash || "solid") + 1) % 3];
+  render();
+};
+$("sizeRange").oninput = e => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) return;
+  const v = parseFloat(e.target.value);
+  if (ob.name) ob.pointSize = v;
+  else ob.width = v;
+  $("sizeVal").textContent = v + "px";
+  draw();
+  refreshCodeOutput();
+};
+$("fillRange").oninput = e => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) return;
+  const v = parseFloat(e.target.value);
+  ob.fillOpacity = v;
+  $("fillVal").textContent = Math.round(v * 100) + "%";
+  draw();
+  refreshCodeOutput();
+};
+$("labelModeBtn").onclick = () => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) return;
+  const modes = ["name", "nameVal", "val", "hidden"];
+  ob.labelMode = modes[(modes.indexOf(ob.labelMode || "name") + 1) % modes.length];
+  draw();
+};
+$("renameBtn").onclick = () => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (ob) renameObject(ob);
+};
+$("traceBtn").onclick = () => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) return;
+  ob.trace = !ob.trace;
+  if (!ob.trace) S.traces = [];
+  render();
+};
+$("resetLblBtn").onclick = () => {
+  const ob = S.objects.find(o => o.id === S.sel);
+  if (!ob) return;
+  ob.labelDx = 10; ob.labelDy = -10;
+  draw();
+};
+
+// Sembolik CAS Motoru
+function addCasCard(query, result, steps, plotExpr = null) {
+  const wrap = $("casHistory");
+  const card = document.createElement("div");
+  card.className = "cas-card";
+  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="cas-in">${query}</span>${plotExpr ? `<button class="mini-btn plot-cas">📈 Tuvale Çiz</button>` : ""}</div><div class="cas-out">= ${result}</div>${steps ? `<div class="cas-steps">${steps}</div>` : ""}`;
+  if (plotExpr) {
+    card.querySelector(".plot-cas").onclick = () => {
+      try { parseAlgebraInput(plotExpr); guide("CAS sonucu tuvale çizildi."); } catch {}
+    };
+  }
+  wrap.prepend(card);
+}
+
+function symbolicDerivative(expr, v = "x") {
+  const s = expr.replace(/\s+/g, "");
+  if (!s.includes(v)) return "0";
+  if (s === v) return "1";
+  const powM = s.match(new RegExp(`^([+-]?\\d*\\.?\\d*)\\*?${v}\\^([+-]?\\d+)$`));
+  if (powM) {
+    const c = powM[1] === "" || powM[1] === "+" ? 1 : powM[1] === "-" ? -1 : parseFloat(powM[1]);
+    const n = parseFloat(powM[2]);
+    if (n === 1) return String(c);
+    if (n === 2) return `${c * 2}*${v}`;
+    return `${c * n}*${v}^${n - 1}`;
+  }
+  const linM = s.match(new RegExp(`^([+-]?\\d*\\.?\\d*)\\*?${v}$`));
+  if (linM) {
+    const c = linM[1] === "" || linM[1] === "+" ? 1 : linM[1] === "-" ? -1 : parseFloat(linM[1]);
+    return String(c);
+  }
+  if (s === `sin(${v})`) return `cos(${v})`;
+  if (s === `cos(${v})`) return `-sin(${v})`;
+  if (s === `tan(${v})`) return `1/cos(${v})^2`;
+  if (s === `exp(${v})` || s === `e^${v}`) return `exp(${v})`;
+  if (s === `ln(${v})`) return `1/${v}`;
+  const terms = s.replace(/(?<!\^)-/g, "+-").split("+").filter(Boolean);
+  if (terms.length > 1) {
+    const dTerms = terms.map(t => symbolicDerivative(t, v)).filter(t => t !== "0");
+    return dTerms.length ? dTerms.join(" + ").replace(/\+\s*-/g, "- ") : "0";
+  }
+  return `(${expr.replace(new RegExp(`\\b${v}\\b`, "g"), `(${v}+0.0001)`)} - (${expr})) / 0.0001`;
+}
+
+function symbolicIntegral(expr, v = "x") {
+  const s = expr.replace(/\s+/g, "");
+  if (!s.includes(v)) return `${s}*${v}`;
+  if (s === v) return `0.5*${v}^2`;
+  const powM = s.match(new RegExp(`^([+-]?\\d*\\.?\\d*)\\*?${v}\\^([+-]?\\d+)$`));
+  if (powM) {
+    const c = powM[1] === "" || powM[1] === "+" ? 1 : powM[1] === "-" ? -1 : parseFloat(powM[1]);
+    const n = parseFloat(powM[2]);
+    if (n === -1) return `${c}*ln(abs(${v}))`;
+    return `${+(c / (n + 1)).toFixed(4)}*${v}^${n + 1}`;
+  }
+  if (s === `sin(${v})`) return `-cos(${v})`;
+  if (s === `cos(${v})`) return `sin(${v})`;
+  if (s === `exp(${v})` || s === `e^${v}`) return `exp(${v})`;
+  const terms = s.replace(/(?<!\^)-/g, "+-").split("+").filter(Boolean);
+  if (terms.length > 1) {
+    return terms.map(t => symbolicIntegral(t, v)).join(" + ").replace(/\+\s*-/g, "- ");
+  }
+  return `∫(${expr}) d${v}`;
+}
+
+function runCasQuery(raw) {
+  const q = raw.trim();
+  if (!q) return;
+
+  const dM = q.match(/^Türev\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
+  if (dM) {
+    const res = symbolicDerivative(dM[1], dM[2] || "x");
+    addCasCard(q, res, "Toplam ve kuvvet kuralları uygulandı.", res);
+    return;
+  }
+
+  const iM = q.match(/^İntegral\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?(?:\s*,\s*([^,]+)\s*,\s*([^)]+))?\s*\)$/i);
+  if (iM) {
+    if (iM[3] !== undefined && iM[4] !== undefined) {
+      const f = compile(iM[1]), a = compile(iM[3])(0), b = compile(iM[4])(0);
+      let sum = 0, n = 400, h = (b - a) / n;
+      for (let k = 0; k < n; k++) sum += f(a + (k + 0.5) * h) * h;
+      addCasCard(q, sum.toFixed(6), `[${a}, ${b}] aralığında orta nokta kuadratürü.`);
+    } else {
+      const res = symbolicIntegral(iM[1], iM[2] || "x");
+      addCasCard(q, `${res} + C`, "Terim bazlı ters türev hesabı.", res);
+    }
+    return;
+  }
+
+  const sM = q.match(/^Çöz\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
+  if (sM) {
+    const eq = sM[1].includes("=") ? sM[1].split("=").map(p => `(${p})`).join("-") : sM[1];
+    const f = compile(eq);
+    const roots = solve1DRoots(f, -25, 25, x => ({ x, y: 0 })).map(p => +p.x.toFixed(4));
+    const out = roots.length ? `{ ${roots.map(r => `x = ${r}`).join(", ")} }` : "Gerçel kök bulunamadı";
+    addCasCard(q, out, "[-25, 25] aralığında sayısal kök taraması.");
+    return;
+  }
+
+  const gM = q.match(/^Genişlet\s*\(\s*\(\s*x\s*([+-]\s*\d+)\s*\)\s*\^\s*(\d+)\s*\)$/i);
+  if (gM) {
+    const c = parseFloat(gM[1].replace(/\s+/g, "")), n = parseInt(gM[2], 10);
+    const comb = (n, k) => k === 0 || k === n ? 1 : comb(n - 1, k - 1) + comb(n - 1, k);
+    const terms = [];
+    for (let k = 0; k <= n; k++) {
+      const coeff = comb(n, k) * Math.pow(c, k);
+      const pow = n - k;
+      if (coeff === 0) continue;
+      if (pow === 0) terms.push(`${coeff}`);
+      else if (pow === 1) terms.push(`${coeff === 1 ? "" : coeff}*x`);
+      else terms.push(`${coeff === 1 ? "" : coeff}*x^${pow}`);
+    }
+    const res = terms.join(" + ").replace(/\+\s*-/g, "- ");
+    addCasCard(q, res, `Binom açılımı (n = ${n}).`, res);
+    return;
+  }
+
+  const fM = q.match(/^ÇarpanlaraAyır\s*\(\s*x\^2\s*([+-]\s*\d+)\s*\)$/i);
+  if (fM) {
+    const c = parseFloat(fM[1].replace(/\s+/g, ""));
+    if (c < 0) {
+      const r = Math.sqrt(-c);
+      const res = Number.isInteger(r) ? `(x - ${r})*(x + ${r})` : `(x - sqrt(${-c}))*(x + sqrt(${-c}))`;
+      addCasCard(q, res, "İki kare farkı özdeşliği uygulandı.");
+      return;
+    }
+  }
+
+  try {
+    const val = compile(q)(0);
+    addCasCard(q, Number.isFinite(val) ? +val.toFixed(6) : q);
+  } catch {
+    addCasCard(q, "İfade ayrıştırılamadı");
+  }
+}
+
+// Değer Tablosu
+function refreshTable() {
+  const fns = S.objects.filter(o => o.type === "fn" && o.visible);
+  const wrap = $("tableWrap");
+  if (!fns.length) {
+    wrap.innerHTML = `<div class="empty">Tablo oluşturmak için en az bir fonksiyon tanımlayın.</div>`;
+    return;
+  }
+  const s = parseFloat($("tblStart").value) || -3;
+  const e = parseFloat($("tblEnd").value) || 3;
+  const st = Math.max(0.1, parseFloat($("tblStep").value) || 1);
+  let html = `<table><thead><tr><th>x</th>${fns.map(f => `<th>${f.fname}(x)</th>`).join("")}</tr></thead><tbody>`;
+  for (let x = s; x <= e + 1e-9; x += st) {
+    html += `<tr><td>${+x.toFixed(2)}</td>${fns.map(f => {
+      try {
+        const y = compile(f.expr)(x);
+        return `<td>${Number.isFinite(y) ? y.toFixed(3) : "—"}</td>`;
+      } catch { return "<td>—</td>"; }
+    }).join("")}</tr>`;
+  }
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+}
+
+// GeoGebra Script & LaTeX / TikZ Üretici
+function hexToNormRgb(hex) {
+  const clean = (hex || "#c77dff").replace("#", "");
+  const n = parseInt(clean, 16);
+  return [
+    +(((n >> 16) & 255) / 255).toFixed(3),
+    +(((n >> 8) & 255) / 255).toFixed(3),
+    +((n & 255) / 255).toFixed(3)
+  ];
+}
+
+function generateGeoGebraExecuteScript() {
+  const defs = [];
+  const styles = [];
+  const used = new Set();
+  const safeVar = base => {
+    let v = (base || "obj").replace(/[^a-zA-Z0-9_]/g, "");
+    if (!v || /^\d/.test(v)) v = "o" + v;
+    let out = v, k = 2;
+    while (used.has(out)) out = `${v}_${k++}`;
+    used.add(out);
+    return out;
+  };
+
+  const makeStyleLines = (varName, o, isArea = false) => {
+    const [r, g, b] = hexToNormRgb(o.color);
+    const out = [`SetColor(${varName}, ${r}, ${g}, ${b})`];
+    if (o.name) {
+      const ptSz = Math.max(2, Math.min(9, Math.round(o.pointSize || 5)));
+      out.push(`SetPointSize(${varName}, ${ptSz})`);
+    } else {
+      const thick = Math.max(2, Math.round((o.width || 2.5) * 1.4));
+      out.push(`SetLineThickness(${varName}, ${thick})`);
+      if (o.dash === "dashed") out.push(`SetLineStyle(${varName}, 1)`);
+      else if (o.dash === "dotted") out.push(`SetLineStyle(${varName}, 2)`);
+      const fill = o.fillOpacity ?? (isArea ? 0.24 : 0);
+      if (isArea || fill > 0) out.push(`SetFilling(${varName}, ${+fill.toFixed(2)})`);
+    }
+    return out;
+  };
+
+  // Parametreler
+  const allExprs = S.objects.map(o => o.expr || "").join(" ");
+  if (/\ba\b/.test(allExprs)) defs.push(`a = ${S.a}`);
+  if (/\bb\b/.test(allExprs)) defs.push(`b = ${S.b}`);
+  if (/\bc\b/.test(allExprs)) defs.push(`c = ${S.c}`);
+
+  // Noktalar (regVertex hariç; onlar düzgün çokgende dinamik üretilir)
+  for (const o of S.objects) {
+    if (!o.name || o.type === "regVertex") continue;
+    const v = safeVar(o.name);
+    if (o.type === "point") {
+      defs.push(`${v} = (${o.x}, ${o.y})`);
+    } else if (o.type === "midpoint") {
+      defs.push(`${v} = Midpoint(${o.p1}, ${o.p2})`);
+    } else {
+      const p = getPointCoords(o.name);
+      if (p) defs.push(`${v} = (${+p.x.toFixed(3)}, ${+p.y.toFixed(3)})`);
+    }
+    styles.push(...makeStyleLines(v, o, false));
+  }
+
+  // Eğriler ve Geometrik Şekiller
+  for (const o of S.objects) {
+    if (o.name) continue;
+    if (o.type === "fn") {
+      const v = safeVar(o.fname);
+      defs.push(`${v} = Function(${o.expr}, -25, 25)`);
+      styles.push(...makeStyleLines(v, o, false));
+    } else if (o.type === "implicit") {
+      const v = safeVar(o.lname);
+      defs.push(`${v}: ${o.raw}`);
+      styles.push(...makeStyleLines(v, o, false));
+    } else if (o.type === "segment") {
+      const v = safeVar(o.lname);
+      defs.push(`${v} = Segment(${o.p1}, ${o.p2})`);
+      styles.push(...makeStyleLines(v, o, false));
+    } else if (o.type === "line") {
+      const v = safeVar(o.lname);
+      defs.push(`${v} = Line(${o.p1}, ${o.p2})`);
+      styles.push(...makeStyleLines(v, o, false));
+    } else if (o.type === "vector") {
+      const v = safeVar(o.lname);
+      defs.push(`${v} = Vector(${o.p1}, ${o.p2})`);
+      styles.push(...makeStyleLines(v, o, false));
+    } else if (o.type === "circle") {
+      const v = safeVar(o.lname);
+      defs.push(`${v} = Circle(${o.center}, ${o.edge})`);
+      styles.push(...makeStyleLines(v, o, false));
+    } else if (o.type === "polygon") {
+      const v = safeVar(o.lname);
+      if (o.isRegular && o.vertices.length >= 3) {
+        const n = o.n || o.vertices.length;
+        const intDeg = +(180 - 360 / n).toFixed(4);
+        const vNames = [o.vertices[0], o.vertices[1]];
+        for (let k = 2; k < n; k++) {
+          const vn = safeVar(`${v}_${k + 1}`);
+          defs.push(`${vn} = Rotate(${vNames[k - 2]}, -${intDeg}°, ${vNames[k - 1]})`);
+          vNames.push(vn);
+          const [r, g, b] = hexToNormRgb(o.color);
+          styles.push(`SetColor(${vn}, ${r}, ${g}, ${b})`, `SetPointSize(${vn}, 4)`);
+        }
+        defs.push(`${v} = Polygon(${vNames.join(", ")})`);
+      } else {
+        defs.push(`${v} = Polygon(${o.vertices.join(", ")})`);
+      }
+      styles.push(...makeStyleLines(v, o, true));
+    }
+  }
+
+  const allLines = [...defs, ...(styles.length ? [""] : []), ...styles];
+  return "Execute({\n" + allLines.map(l => l === "" ? "" : `  "${l}",`).join("\n").replace(/,(\n*)$/, "$1") + "\n})";
+}
+
+function generateTikZCode() {
+  const colorDefs = [];
+  const body = [];
+  S.objects.forEach((o, idx) => {
+    const cname = `mwcol${idx + 1}`;
+    const hex = (o.color || "#7c3aed").replace("#", "").toUpperCase();
+    colorDefs.push(`\\definecolor{${cname}}{HTML}{${hex}}`);
+    const styleArr = [`color=${cname}`, `line width=${(o.width || 2.5) * 0.4}pt`];
+    if (o.dash === "dashed") styleArr.push("dashed");
+    if (o.dash === "dotted") styleArr.push("dotted");
+    const opt = styleArr.join(", ");
+
+    if (o.name) {
+      const p = getPointCoords(o.name);
+      if (p) {
+        const ptRadius = ((o.pointSize || 5.5) * 0.4).toFixed(2);
+        body.push(`  \\fill[${cname}] (${p.x.toFixed(3)},${p.y.toFixed(3)}) circle (${ptRadius}pt) node[above right] {$${o.name}$};`);
+      }
+    } else if (o.type === "fn") {
+      try {
+        const f = compile(o.expr);
+        const pts = [];
+        for (let x = -5; x <= 5; x += 0.125) {
+          const y = f(x);
+          if (Number.isFinite(y) && Math.abs(y) <= 12) pts.push(`(${x.toFixed(3)},${y.toFixed(3)})`);
+        }
+        if (pts.length >= 2) body.push(`  \\draw[${opt}] plot[smooth] coordinates { ${pts.join(" ")} };`);
+      } catch {}
+    } else if (o.type === "segment" || o.type === "vector") {
+      const ep = getLineEndpoints(o);
+      if (ep) {
+        const arr = o.type === "vector" ? "->, " : "";
+        body.push(`  \\draw[${arr}${opt}] (${ep.p1.x.toFixed(3)},${ep.p1.y.toFixed(3)}) -- (${ep.p2.x.toFixed(3)},${ep.p2.y.toFixed(3)});`);
+      }
+    } else if (o.type === "circle") {
+      const c = getCircleParams(o);
+      if (c && Number.isFinite(c.r)) {
+        const fillPct = Math.round((o.fillOpacity ?? 0) * 100);
+        const fillOpt = fillPct > 0 ? `, fill=${cname}!${fillPct}` : "";
+        body.push(`  \\draw[${opt}${fillOpt}] (${c.cx.toFixed(3)},${c.cy.toFixed(3)}) circle (${c.r.toFixed(3)});`);
+      }
+    } else if (o.type === "polygon") {
+      const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean);
+      if (pts.length >= 3) {
+        const fillPct = Math.round((o.fillOpacity ?? 0.24) * 100);
+        body.push(`  \\draw[${opt}, fill=${cname}!${fillPct}] (${pts.map(p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(") -- (")}) -- cycle;`);
+      }
+    }
+  });
+
+  return [
+    "% LaTeX / TikZ Çıktısı (xcolor ve tikz paketleri gerektirir)",
+    ...colorDefs,
+    "\\begin{tikzpicture}[scale=0.8]",
+    "  \\draw[very thin, gray!30] (-5,-5) grid (5,5);",
+    "  \\draw[->] (-5.3,0) -- (5.3,0) node[right] {$x$};",
+    "  \\draw[->] (0,-5.3) -- (0,5.3) node[above] {$y$};",
+    ...body,
+    "\\end{tikzpicture}"
+  ].join("\n");
+}
+
+function refreshCodeOutput() {
+  $("codeOut").value = S.codeFormat === "ggb" ? generateGeoGebraExecuteScript() : generateTikZCode();
+}
+
+// Hazır Şablonlar
+const TEMPLATES = [
+  {
+    title: "🔷 Varignon Paralelkenarı",
+    desc: "Herhangi bir ABCD dörtgeninin kenar orta noktaları daima bir paralelkenar oluşturur.",
+    load() {
+      S.objects = []; nextId = 1;
+      addObject({ type: "point", name: "A", x: -3, y: -2, raw: "A = (-3, -2)", labelMode: "name" });
+      addObject({ type: "point", name: "B", x: 3, y: -1, raw: "B = (3, -1)", labelMode: "name" });
+      addObject({ type: "point", name: "C", x: 2, y: 3, raw: "C = (2, 3)", labelMode: "name" });
+      addObject({ type: "point", name: "D", x: -2, y: 2, raw: "D = (-2, 2)", labelMode: "name" });
+      addObject({ type: "polygon", lname: "q1", vertices: ["A", "B", "C", "D"], raw: "Çokgen(A, B, C, D)", color: "#70d6ff", fillOpacity: 0.14, labelMode: "val" });
+      addObject({ type: "midpoint", name: "E", p1: "A", p2: "B", raw: "E = OrtaNokta(A, B)", labelMode: "name" });
+      addObject({ type: "midpoint", name: "F", p1: "B", p2: "C", raw: "F = OrtaNokta(B, C)", labelMode: "name" });
+      addObject({ type: "midpoint", name: "G", p1: "C", p2: "D", raw: "G = OrtaNokta(C, D)", labelMode: "name" });
+      addObject({ type: "midpoint", name: "H", p1: "D", p2: "A", raw: "H = OrtaNokta(D, A)", labelMode: "name" });
+      addObject({ type: "polygon", lname: "v1", vertices: ["E", "F", "G", "H"], raw: "Varignon(E, F, G, H)", color: "#52f2c0", fillOpacity: 0.32, labelMode: "val" });
+    }
+  },
+  {
+    title: "⬡ Düzgün Altıgen & Çevrel Çember",
+    desc: "Dinamik A ve B köşelerine bağlı düzgün altıgen ve çember kesişimi.",
+    load() {
+      S.objects = []; nextId = 1;
+      addObject({ type: "point", name: "A", x: -1.5, y: -2, raw: "A = (-1.5, -2)", labelMode: "name" });
+      addObject({ type: "point", name: "B", x: 1.5, y: -2, raw: "B = (1.5, -2)", labelMode: "name" });
+      createRegularPolygon("A", "B", 6);
+    }
+  },
+  {
+    title: "📐 Türev & İntegral Analizi",
+    desc: "f(x) = a·sin(bx) ve g(x) = 0.3x² - 1 eğrileri ile belirli integral alanı.",
+    load() {
+      S.objects = []; nextId = 1;
+      addObject({ type: "fn", fname: "f", expr: "a * sin(b * x)", raw: "f(x) = a * sin(b * x)", color: "#c77dff" });
+      addObject({ type: "fn", fname: "g", expr: "0.3 * x^2 - 1", raw: "g(x) = 0.3 * x^2 - 1", color: "#70d6ff" });
+      addObject({ type: "integral", expr: "a * sin(b * x)", a: 0, b: 3.14, area: 3.0, raw: "İntegral(f, 0, π)", color: "#52f2c0", fillOpacity: 0.28, labelMode: "val" });
+    }
+  },
+  {
+    title: "🌀 Metrik Birim Çemberler (L1 & L∞)",
+    desc: "Öklid çemberi, Taksi metriği (|x|+|y|=2) ve Maksimum metriği.",
+    load() {
+      S.objects = []; nextId = 1;
+      addObject({ type: "implicit", lname: "c1", expr: "x^2 + y^2 - 4", raw: "x^2 + y^2 = 4", color: "#70d6ff" });
+      addObject({ type: "implicit", lname: "c2", expr: "abs(x) + abs(y) - 2", raw: "abs(x) + abs(y) = 2", color: "#ff70a6" });
+      addObject({ type: "implicit", lname: "c3", expr: "max(abs(x), abs(y)) - 2", raw: "max(abs(x), abs(y)) = 2", color: "#ffd670" });
+    }
+  }
+];
+
+function buildGallery() {
+  const g = $("galleryGrid");
+  g.innerHTML = "";
+  for (const t of TEMPLATES) {
+    const c = document.createElement("div");
+    c.className = "gal-card";
+    c.innerHTML = `<strong>${t.title}</strong><p>${t.desc}</p>`;
+    c.onclick = () => {
+      t.load();
+      $("galleryModal").classList.remove("open");
+      guide(`${t.title} sahneye yüklendi.`);
+    };
+    g.appendChild(c);
+  }
+}
+
+// Hızlı Komut Paleti
+const PALETTE_CMDS = [
+  { name: "⬡ Düzgün Çokgen Çiz", run: () => setTool("regPolygon") },
+  { name: "✖ İki Nesneyi Kesiştir", run: () => setTool("intersect") },
+  { name: "📍 Orta Nokta İnşa Et", run: () => setTool("midpoint") },
+  { name: "⊥ Dik Doğru İnşa Et", run: () => setTool("perp") },
+  { name: "∥ Paralel Doğru İnşa Et", run: () => setTool("parallel") },
+  { name: "✂️ Orta Dikme İnşa Et", run: () => setTool("perpBisector") },
+  { name: "📐 Açı Ölçer", run: () => setTool("angle") },
+  { name: "🧭 Açıortay İnşa Et", run: () => setTool("angleBisector") },
+  { name: "↗️ Vektör Çiz", run: () => setTool("vector") },
+  { name: "∂ Seçili Fonksiyonun Türevini Çiz", run: () => $("derivAct").click() },
+  { name: "∫ Belirli İntegral Alanı", run: () => $("intAct").click() },
+  { name: "🌪️ Vektör Alanı Ekle", run: () => $("vecFieldAct").click() }
+];
+
+function renderPaletteList(q = "") {
+  const list = $("paletteList");
+  list.innerHTML = "";
+  const filtered = PALETTE_CMDS.filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+  for (const c of filtered) {
+    const b = document.createElement("button");
+    b.className = "dd-item"; b.textContent = c.name;
+    b.onclick = () => { $("paletteModal").classList.remove("open"); c.run(); };
+    list.appendChild(b);
+  }
+}
+
+// Ana Render Döngüsü
+function render() {
+  saveSnapshot();
+  renderList();
+  updateStyleBar();
+  refreshTable();
+  refreshCodeOutput();
+  draw();
+}
+
+// Olay Bağlantıları
+$("algebraForm").onsubmit = e => {
+  e.preventDefault();
+  const inp = $("exprInput");
+  try {
+    inp.classList.remove("err");
+    parseAlgebraInput(inp.value);
+    inp.value = "";
+  } catch (err) {
+    inp.classList.add("err");
+    guide("Sözdizimi kontrol edin: " + err.message);
+  }
+};
+
+document.querySelectorAll("[data-insert]").forEach(btn => {
+  btn.onclick = () => {
+    $("exprInput").value = btn.dataset.insert;
+    $("exprInput").focus();
+  };
+});
+
+document.querySelectorAll("[data-tool]").forEach(btn => {
+  btn.onclick = () => setTool(btn.dataset.tool);
+});
+
+$("constructMenuBtn").onclick = e => {
+  e.stopPropagation();
+  $("analysisMenu").classList.remove("open");
+  $("constructMenu").classList.toggle("open");
+};
+$("analysisMenuBtn").onclick = e => {
+  e.stopPropagation();
+  $("constructMenu").classList.remove("open");
+  $("analysisMenu").classList.toggle("open");
+};
+
+// Analiz Aksiyonları
+function getTargetFn() {
+  const selOb = S.objects.find(o => o.id === S.sel && o.type === "fn");
+  return selOb || S.objects.find(o => o.type === "fn");
+}
+
+$("derivAct").onclick = () => {
+  const fn = getTargetFn();
+  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
+  const dExpr = symbolicDerivative(fn.expr, "x");
+  addObject({ type: "fn", fname: `${fn.fname}'`, expr: dExpr, raw: `${fn.fname}'(x) = ${dExpr}`, dash: "dashed", color: "#52f2c0" });
+};
+
+$("intAct").onclick = async () => {
+  const fn = getTargetFn();
+  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
+  const aStr = await openPromptModal("Belirli İntegral", "Alt sınır (a):", "0");
+  if (aStr === null) return;
+  const bStr = await openPromptModal("Belirli İntegral", "Üst sınır (b):", "3.14");
+  if (bStr === null) return;
+  const a = compile(aStr)(0), b = compile(bStr)(0), f = compile(fn.expr);
+  let area = 0, n = 400, h = (b - a) / n;
+  for (let i = 0; i < n; i++) area += f(a + (i + 0.5) * h) * h;
+  addObject({ type: "integral", expr: fn.expr, a, b, area, raw: `İntegral(${fn.fname}, ${a}, ${b})`, fillOpacity: 0.28, labelMode: "val" });
+};
+
+$("tanAct").onclick = () => {
+  const fn = getTargetFn();
+  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
+  const f = compile(fn.expr), x0 = +S.lastX.toFixed(2), h = 1e-5;
+  const y0 = f(x0), m = (f(x0 + h) - f(x0 - h)) / (2 * h);
+  const expr = `${+m.toFixed(3)} * (x - ${x0}) + ${+y0.toFixed(3)}`;
+  addObject({ type: "fn", fname: "t", expr, raw: `Teğet(${fn.fname}, x=${x0})`, dash: "dashed", color: "#ffd670" });
+};
+
+$("rootsAct").onclick = () => {
+  const fn = getTargetFn();
+  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
+  const f = compile(fn.expr);
+  const roots = solve1DRoots(f, -15, 15, x => ({ x, y: 0 }));
+  roots.forEach(r => {
+    const name = nextPointName();
+    addObject({ type: "point", name, x: +r.x.toFixed(3), y: 0, raw: `${name} = (${+r.x.toFixed(2)}, 0)`, color: "#52f2c0", labelMode: "nameVal" });
+  });
+  guide(`${roots.length} kök noktası işaretlendi.`);
+};
+
+$("taylorAct").onclick = () => {
+  const fn = getTargetFn();
+  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
+  const f = compile(fn.expr), h = 0.05;
+  const c0 = f(0);
+  const c1 = (f(h) - f(-h)) / (2 * h);
+  const c2 = (f(h) - 2 * f(0) + f(-h)) / (h * h);
+  const c3 = (f(2 * h) - 2 * f(h) + 2 * f(-h) - f(-2 * h)) / (2 * h * h * h);
+  const expr = `${+c0.toFixed(3)} + ${+c1.toFixed(3)}*x + ${+(c2 / 2).toFixed(3)}*x^2 + ${+(c3 / 6).toFixed(4)}*x^3`;
+  addObject({ type: "fn", fname: "T3", expr, raw: `Taylor(${fn.fname}, 0, 3)`, dash: "dotted", color: "#ff9f43" });
+};
+
+$("riemannAct").onclick = () => {
+  const fn = getTargetFn();
+  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
+  const f = compile(fn.expr);
+  let area = 0, n = 8, a = 0, b = 3, h = (b - a) / n;
+  for (let i = 0; i < n; i++) area += f(a + (i + 0.5) * h) * h;
+  addObject({ type: "integral", expr: fn.expr, a, b, area, raw: `RiemannOrta(${fn.fname}, 0, 3, 8)`, fillOpacity: 0.25, labelMode: "val" });
+};
+
+$("vecFieldAct").onclick = () => {
+  addObject({ type: "vecField", dx: "-y", dy: "x", raw: "VektörAlanı(-y, x)", color: "#52f2c0" });
+};
+
+// Sürgüler ve Animasyon
+["A", "B", "C"].forEach(k => {
+  const low = k.toLowerCase();
+  $("rng" + k).oninput = e => {
+    S[low] = parseFloat(e.target.value);
+    $("val" + k).textContent = S[low].toFixed(1);
+    draw(); refreshTable(); refreshCodeOutput();
+  };
+  $("play" + k).onclick = () => {
+    S.play[low] = !S.play[low];
+    $("play" + k).textContent = S.play[low] ? "⏸" : "▶";
+  };
+});
+
+setInterval(() => {
+  let changed = false;
+  for (const k of ["a", "b", "c"]) {
+    if (!S.play[k]) continue;
+    S[k] += S.dir[k] * 0.05;
+    if (S[k] >= 5) { S[k] = 5; S.dir[k] = -1; }
+    if (S[k] <= -5) { S[k] = -5; S.dir[k] = 1; }
+    const up = k.toUpperCase();
+    $("rng" + up).value = S[k].toFixed(1);
+    $("val" + up).textContent = S[k].toFixed(1);
+    changed = true;
+  }
+  if (changed) draw();
+}, 40);
+
+// Tema, Odak Modu, Izgara, Panel ve Klavye Kısayolları
+document.querySelectorAll("[data-set-theme]").forEach(btn => {
+  btn.onclick = () => {
+    S.theme = btn.dataset.setTheme;
+    document.documentElement.dataset.theme = S.theme;
+    document.querySelectorAll("[data-set-theme]").forEach(b => b.classList.toggle("on", b === btn));
+    render();
+  };
+});
+
+document.querySelectorAll("[data-grid]").forEach(btn => {
+  btn.onclick = () => {
+    S.gridMode = btn.dataset.grid;
+    document.querySelectorAll("[data-grid]").forEach(b => b.classList.toggle("on", b === btn));
+    draw();
+  };
+});
+
+$("snapBtn").onclick = () => { S.snap = !S.snap; $("snapBtn").classList.toggle("on", S.snap); };
+$("zoomFitBtn").onclick = () => { S.ox = 0; S.oy = 0; S.scale = 48; draw(); };
+$("zInBtn").onclick = () => { S.scale = Math.min(260, S.scale * 1.2); draw(); };
+$("zOutBtn").onclick = () => { S.scale = Math.max(12, S.scale / 1.2); draw(); };
+$("zResetBtn").onclick = () => { S.ox = 0; S.oy = 0; S.scale = 48; draw(); };
+
+$("focusBtn").onclick = () => {
+  document.body.classList.toggle("focus-mode");
+  $("focusBtn").classList.toggle("on", document.body.classList.contains("focus-mode"));
+  setTimeout(resizeCanvas, 20);
+};
+
+$("panelToggleBtn").onclick = () => {
+  $("rightPanel").classList.toggle("open");
+  $("panelToggleBtn").classList.toggle("on", $("rightPanel").classList.contains("open"));
+  setTimeout(resizeCanvas, 20);
+};
+
+document.querySelectorAll("[data-tab]").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b === btn));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("open", p.id === btn.dataset.tab));
+  };
+});
+
+$("casForm").onsubmit = e => {
+  e.preventDefault();
+  runCasQuery($("casInput").value);
+  $("casInput").value = "";
+};
+document.querySelectorAll(".cas-chip").forEach(c => {
+  c.onclick = () => { $("casInput").value = c.dataset.cas; runCasQuery(c.dataset.cas); };
+});
+
+$("refreshTblBtn").onclick = refreshTable;
+$("fmtGgbBtn").onclick = () => { S.codeFormat = "ggb"; $("fmtGgbBtn").classList.add("on"); $("fmtTikzBtn").classList.remove("on"); refreshCodeOutput(); };
+$("fmtTikzBtn").onclick = () => { S.codeFormat = "tikz"; $("fmtTikzBtn").classList.add("on"); $("fmtGgbBtn").classList.remove("on"); refreshCodeOutput(); };
+$("copyCodeBtn").onclick = () => {
+  $("codeOut").select();
+  document.execCommand("copy");
+  guide("📋 Kod panoya kopyalandı!");
+};
+
+$("galleryBtn").onclick = () => $("galleryModal").classList.add("open");
+$("closeGalleryBtn").onclick = () => $("galleryModal").classList.remove("open");
+
+$("paletteBtn").onclick = () => { $("paletteModal").classList.add("open"); renderPaletteList(""); $("paletteSearch").focus(); };
+$("closePaletteBtn").onclick = () => $("paletteModal").classList.remove("open");
+$("paletteSearch").oninput = e => renderPaletteList(e.target.value);
+
+$("cancelStepBtn").onclick = () => setTool("move");
+$("undoBtn").onclick = undo;
+$("filterInput").oninput = renderList;
+$("clearAllBtn").onclick = () => { S.objects = []; S.traces = []; S.sel = null; render(); };
+
+$("exportJsonBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify({ objects: S.objects, a: S.a, b: S.b, c: S.c }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "math-wizard-scene.json"; a.click();
+};
+$("exportPngBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = cv.toDataURL("image/png"); a.download = "math-wizard-canvas.png"; a.click();
+};
+
+// Matematik Klavyesi
+const KP_KEYS = ["x", "y", "^2", "^", "sqrt(", "pi", "sin(", "cos(", "tan(", "ln(", "abs(", "(", ")", "+", "-", "*", "/", "="];
+KP_KEYS.forEach(k => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = k;
+  b.onclick = () => { $("exprInput").value += k; $("exprInput").focus(); };
+  $("keypad").appendChild(b);
+});
+$("kpToggleBtn").onclick = () => $("keypad").classList.toggle("open");
+
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    $("paletteModal").classList.add("open");
+    renderPaletteList("");
+    $("paletteSearch").focus();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    undo();
+  }
+  if (e.key === "Escape") {
+    setTool("move");
+    $("galleryModal").classList.remove("open");
+    $("paletteModal").classList.remove("open");
+  }
+});
+
+window.addEventListener("resize", resizeCanvas);
+window.onload = () => {
+  buildGallery();
+  renderPaletteList("");
+  runCasQuery("Türev(x^4 + a*sin(x), x)");
+  resizeCanvas();
+  render();
+};
+</script>
+</body>
+</html>

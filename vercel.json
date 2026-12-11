@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/Math-Wizard-Studio.html"
+    }
+  ]
+}
