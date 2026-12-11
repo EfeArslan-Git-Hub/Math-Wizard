@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Math Wizard Visualizer Studio</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="shortcut icon" href="./favicon.svg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 :root, [data-theme="purple"] {
   --bg: #110922;
@@ -71,33 +73,33 @@ html, body { height: 100%; overflow: hidden; }
 body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
 
 header {
-  min-height: 52px;
+  min-height: 48px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 5px 10px;
   z-index: 30;
   flex-wrap: wrap;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 13px; white-space: nowrap; }
 .badge {
-  width: 28px; height: 28px; border-radius: 8px;
+  width: 26px; height: 26px; border-radius: 8px;
   background: linear-gradient(135deg, var(--accent), var(--accent-bright));
-  display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px;
+  display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 13px;
 }
-.toolbar-center { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.toolbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.toolbar-center { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.toolbar-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .group {
   display: inline-flex; align-items: center; gap: 2px;
-  border: 1px solid var(--border); border-radius: 10px;
-  padding: 3px; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 9px;
+  padding: 2px; background: var(--panel-2);
 }
 .tb {
   background: transparent; border: 1px solid transparent; color: var(--muted);
-  padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600;
+  padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 600;
   cursor: pointer; white-space: nowrap; transition: 0.15s;
 }
 .tb:hover { background: var(--hover); color: var(--text); }
@@ -106,7 +108,7 @@ header {
 
 .dd-wrap { position: relative; }
 .dd-menu {
-  position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px;
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 215px;
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
   padding: 6px; display: none; flex-direction: column; gap: 3px;
   box-shadow: var(--shadow-lg); z-index: 60;
@@ -122,29 +124,29 @@ header {
 .dd-item small { color: var(--muted); font-size: 11px; }
 
 .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
-body.focus-mode aside, body.focus-mode .right-panel { display: none !important; }
+body.left-collapsed aside { display: none !important; }
 
 aside {
-  width: 350px; background: var(--panel); border-right: 1px solid var(--border);
+  width: 332px; background: var(--panel); border-right: 1px solid var(--border);
   display: flex; flex-direction: column; min-height: 0; z-index: 20;
 }
 .panel-head {
-  padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--accent-glow);
-  border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; font-size: 12px; font-weight: 700; color: var(--accent-glow);
+  border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 6px;
 }
 [data-theme="light"] .panel-head { color: var(--accent); }
 
-.input-form { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; position: relative; }
+.input-form { padding: 9px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; position: relative; }
 .input-row { display: flex; gap: 6px; }
 .input-row input {
   flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border);
-  color: var(--text); padding: 9px 11px; border-radius: 9px; font-size: 13.5px; outline: none;
+  color: var(--text); padding: 8px 10px; border-radius: 9px; font-size: 13px; outline: none;
 }
 .input-row input:focus { border-color: var(--accent); }
 .input-row input.err { border-color: var(--danger); }
 .btn-primary {
   background: linear-gradient(135deg, var(--accent), var(--accent-bright));
-  border: none; color: #fff; font-weight: 700; padding: 0 14px; border-radius: 9px; cursor: pointer;
+  border: none; color: #fff; font-weight: 700; padding: 0 13px; border-radius: 9px; cursor: pointer;
 }
 .chips { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
 .chip {
@@ -153,23 +155,11 @@ aside {
 }
 .chip:hover { color: var(--text); border-color: var(--accent); }
 
-.ac-box {
-  position: absolute; top: calc(100% - 4px); left: 10px; right: 10px;
-  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
-  box-shadow: var(--shadow-lg); display: none; flex-direction: column; z-index: 50; overflow: hidden;
-}
-.ac-box.open { display: flex; }
-.ac-item {
-  background: transparent; border: none; color: var(--text); text-align: left;
-  padding: 7px 10px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between;
-}
-.ac-item:hover { background: var(--accent-soft); }
-.ac-item span { color: var(--muted); font-size: 11px; }
-
 .sliders {
-  border-bottom: 1px solid var(--border); padding: 8px 12px;
-  display: flex; flex-direction: column; gap: 6px; background: var(--panel-2);
+  border-bottom: 1px solid var(--border); padding: 8px 10px;
+  display: none; flex-direction: column; gap: 6px; background: var(--panel-2);
 }
+.sliders.open { display: flex; }
 .slider-row { display: flex; align-items: center; gap: 7px; font-size: 12px; font-family: ui-monospace, monospace; }
 .slider-row strong { color: var(--accent-glow); min-width: 34px; }
 [data-theme="light"] .slider-row strong { color: var(--accent); }
@@ -178,23 +168,23 @@ aside {
   background: var(--panel); border: 1px solid var(--border); color: var(--text);
   border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer;
 }
-.mini-btn:hover { border-color: var(--accent); }
+.mini-btn:hover, .mini-btn.on { border-color: var(--accent); background: var(--accent-soft); }
 
-.search-bar { padding: 7px 10px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+.search-bar { padding: 6px 9px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
 .search-bar input {
   flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text);
   padding: 5px 9px; border-radius: 7px; font-size: 12px; outline: none;
 }
 
-.obj-list { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-.empty { color: var(--muted); font-size: 12px; padding: 12px; line-height: 1.5; text-align: center; }
+.obj-list { flex: 1; overflow-y: auto; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; }
+.empty { color: var(--muted); font-size: 12px; padding: 14px 10px; line-height: 1.5; text-align: center; }
 .obj-item {
   background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
   padding: 7px 9px; display: flex; align-items: center; gap: 7px; cursor: pointer; transition: 0.12s;
 }
 .obj-item:hover { border-color: var(--accent-bright); }
 .obj-item.sel { border-color: var(--accent); background: var(--accent-soft); }
-.dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.4); }
+.dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.4); }
 .obj-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .obj-raw { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .obj-val { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -216,13 +206,16 @@ aside {
 .keypad button:hover { background: var(--hover); border-color: var(--accent); }
 
 main { flex: 1; position: relative; background: var(--canvas-bg); min-height: 0; overflow: hidden; }
-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#cv, #cv3d { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#cv3d { position: absolute; inset: 0; display: none; }
+body.mode-3d #cv { display: none; }
+body.mode-3d #cv3d { display: block; }
 
 .canvas-island {
   position: absolute; top: 12px; left: 12px;
   background: var(--panel-glass); border: 1px solid var(--border);
   border-radius: 11px; padding: 4px 6px; display: flex; align-items: center; gap: 4px;
-  z-index: 17; box-shadow: var(--shadow-sm); backdrop-filter: blur(10px);
+  z-index: 17; box-shadow: var(--shadow-sm); backdrop-filter: blur(10px); flex-wrap: wrap;
 }
 .island-btn {
   background: transparent; border: 1px solid transparent; color: var(--muted);
@@ -233,7 +226,7 @@ canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: 
 [data-theme="light"] .island-btn.on { color: var(--accent); }
 
 .step-badge {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
   background: var(--panel-glass); border: 1.5px solid var(--accent); color: var(--text);
   padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
   z-index: 22; display: none; align-items: center; gap: 8px;
@@ -287,7 +280,7 @@ canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: 
 .pill.guide { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 500; }
 
 .right-panel {
-  width: 360px; background: var(--panel); border-left: 1px solid var(--border);
+  width: 350px; background: var(--panel); border-left: 1px solid var(--border);
   display: none; flex-direction: column; min-height: 0; z-index: 20;
 }
 .right-panel.open { display: flex; }
@@ -357,98 +350,116 @@ textarea.code-out {
 @media (max-width: 860px) {
   .workspace { flex-direction: column-reverse; }
   aside { width: 100%; height: 44%; border-right: none; border-top: 1px solid var(--border); }
-  .right-panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(360px, 92vw); }
+  .right-panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(350px, 92vw); }
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><div class="badge">✦</div><span>Math Wizard Studio</span></div>
+  <div class="brand">
+    <button class="tb on" id="leftToggleBtn" title="Cebir Panelini Aç/Kapat">☰</button>
+    <div class="badge">✦</div>
+    <span>Math Wizard</span>
+  </div>
 
   <div class="toolbar-center">
     <div class="group">
-      <button class="tb on" data-tool="move" title="Taşı ve Sürükle">↖ Taşı</button>
-      <button class="tb" data-tool="point" title="Nokta Ekle">• Nokta</button>
-      <button class="tb" data-tool="segment" title="Doğru Parçası">📏 Parça</button>
-      <button class="tb" data-tool="line" title="Sonsuz Doğru">╱ Doğru</button>
-      <button class="tb" data-tool="circle" title="Merkez ve Noktadan Çember">◯ Çember</button>
-      <button class="tb" data-tool="polygon" title="Çokgen Çiz">⬠ Çokgen</button>
-      <button class="tb" data-tool="regPolygon" title="Düzgün Çokgen">⬡ Düzgün</button>
-      <button class="tb" data-tool="intersect" title="İki Nesneyi Kesiştir">✖ Kesişim</button>
+      <button class="tb on" data-tool="move" data-i18n="toolMove" title="Move and Drag">↖ Move</button>
+      <button class="tb" data-tool="point" data-i18n="toolPoint" title="Add Point">• Point</button>
+      <button class="tb" data-tool="intersect" data-i18n="toolIntersect" title="Intersect Two Objects">✖ Intersect</button>
     </div>
 
     <div class="dd-wrap">
-      <button class="tb" id="constructMenuBtn">📐 İnşa ▾</button>
-      <div class="dd-menu" id="constructMenu">
-        <div class="dd-title">✨ Öklid İnşaları</div>
-        <button class="dd-item" data-tool="midpoint">📍 Orta Nokta <small>2 nokta</small></button>
-        <button class="dd-item" data-tool="perp">⊥ Dik Doğru <small>nokta + doğru</small></button>
-        <button class="dd-item" data-tool="parallel">∥ Paralel Doğru <small>nokta + doğru</small></button>
-        <button class="dd-item" data-tool="perpBisector">✂️ Orta Dikme <small>2 nokta</small></button>
-        <button class="dd-item" data-tool="angle">📐 Açı Ölçer <small>3 nokta</small></button>
-        <button class="dd-item" data-tool="angleBisector">🧭 Açıortay <small>3 nokta</small></button>
-        <button class="dd-item" data-tool="vector">↗️ Vektör <small>2 nokta</small></button>
+      <button class="tb" id="linesMenuBtn" data-i18n="menuLines">📏 Lines ▾</button>
+      <div class="dd-menu" id="linesMenu">
+        <div class="dd-title" data-i18n="titleLines">📏 Line & Vector</div>
+        <button class="dd-item" data-tool="segment"><span data-i18n="toolSegment">📏 Segment</span> <small data-i18n="hint2pts">2 pts</small></button>
+        <button class="dd-item" data-tool="line"><span data-i18n="toolLine">╱ Infinite Line</span> <small data-i18n="hint2pts">2 pts</small></button>
+        <button class="dd-item" data-tool="vector"><span data-i18n="toolVector">↗️ Vector</span> <small data-i18n="hint2pts">2 pts</small></button>
       </div>
     </div>
 
     <div class="dd-wrap">
-      <button class="tb" id="analysisMenuBtn">∫ Analiz ▾</button>
+      <button class="tb" id="shapesMenuBtn" data-i18n="menuShapes">⬡ Shapes ▾</button>
+      <div class="dd-menu" id="shapesMenu">
+        <div class="dd-title" data-i18n="titleShapes">⬡ Closed Shapes & 3D</div>
+        <button class="dd-item" data-tool="circle"><span data-i18n="toolCircle">◯ Circle</span> <small data-i18n="hintCenterPt">center + pt</small></button>
+        <button class="dd-item" data-tool="polygon"><span data-i18n="toolPolygon">⬠ Free Polygon</span> <small data-i18n="hintVertices">vertices</small></button>
+        <button class="dd-item" data-tool="regPolygon"><span data-i18n="toolRegPoly">⬡ Regular Polygon</span> <small data-i18n="hint2vN">2 pts + n</small></button>
+        <button class="dd-item" id="add3dSphereAct"><span data-i18n="actSphere">🌐 Add 3D Sphere</span> <small>r = 2</small></button>
+        <button class="dd-item" id="add3dCubeAct"><span data-i18n="actCube">🧊 Add 3D Cube</span> <small>a = 2</small></button>
+      </div>
+    </div>
+
+    <div class="dd-wrap">
+      <button class="tb" id="constructMenuBtn" data-i18n="menuConstruct">📐 Construct ▾</button>
+      <div class="dd-menu" id="constructMenu">
+        <div class="dd-title" data-i18n="titleConstruct">✨ Euclidean Constructions</div>
+        <button class="dd-item" data-tool="midpoint"><span data-i18n="toolMidpoint">📍 Midpoint</span> <small data-i18n="hint2pts">2 pts</small></button>
+        <button class="dd-item" data-tool="perp"><span data-i18n="toolPerp">⊥ Perpendicular</span> <small data-i18n="hintPtLine">pt + line</small></button>
+        <button class="dd-item" data-tool="parallel"><span data-i18n="toolParallel">∥ Parallel Line</span> <small data-i18n="hintPtLine">pt + line</small></button>
+        <button class="dd-item" data-tool="perpBisector"><span data-i18n="toolPerpBis">✂️ Perp. Bisector</span> <small data-i18n="hint2pts">2 pts</small></button>
+        <button class="dd-item" data-tool="angle"><span data-i18n="toolAngle">📐 Angle Measure</span> <small data-i18n="hint3pts">3 pts</small></button>
+        <button class="dd-item" data-tool="angleBisector"><span data-i18n="toolAngleBis">🧭 Angle Bisector</span> <small data-i18n="hint3pts">3 pts</small></button>
+      </div>
+    </div>
+
+    <div class="dd-wrap">
+      <button class="tb" id="analysisMenuBtn" data-i18n="menuAnalysis">∫ Calculus ▾</button>
       <div class="dd-menu" id="analysisMenu">
-        <div class="dd-title">🚀 Diferansiyel & İntegral</div>
-        <button class="dd-item" id="derivAct">∂ Türev f'(x) Çiz <small>seçili fn</small></button>
-        <button class="dd-item" id="intAct">∫ Belirli İntegral <small>alan</small></button>
-        <button class="dd-item" id="tanAct">📐 Teğet Doğrusu <small>son x</small></button>
-        <button class="dd-item" id="rootsAct">🎯 Kökler & Ekstremum <small>tarama</small></button>
-        <button class="dd-item" id="taylorAct">🪄 Taylor Polinomu <small>4. derece</small></button>
-        <button class="dd-item" id="riemannAct">📊 Riemann Orta Toplam <small>n=8</small></button>
-        <button class="dd-item" id="vecFieldAct">🌪️ Vektör Alanı <small>(-y, x)</small></button>
+        <div class="dd-title" data-i18n="titleAnalysis">🚀 Differential & Integral</div>
+        <button class="dd-item" id="derivAct"><span data-i18n="actDeriv">∂ Plot Derivative f'(x)</span> <small data-i18n="hintSelFn">selected fn</small></button>
+        <button class="dd-item" id="intAct"><span data-i18n="actInt">∫ Definite Integral</span> <small data-i18n="hintArea">area</small></button>
+        <button class="dd-item" id="tanAct"><span data-i18n="actTan">📐 Tangent Line</span> <small data-i18n="hintLastX">last x</small></button>
+        <button class="dd-item" id="rootsAct"><span data-i18n="actRoots">🎯 Roots & Extrema</span> <small data-i18n="hintScan">scan</small></button>
+        <button class="dd-item" id="taylorAct"><span data-i18n="actTaylor">🪄 Taylor Polynomial</span> <small data-i18n="hintDeg2">degree 2</small></button>
+        <button class="dd-item" id="riemannAct"><span data-i18n="actRiemann">📊 Riemann Midpoint Sum</span> <small>n=8</small></button>
+        <button class="dd-item" id="vecFieldAct"><span data-i18n="actVecField">🌪️ Vector Field</span> <small>(-y, x)</small></button>
       </div>
     </div>
   </div>
 
   <div class="toolbar-right">
-    <button class="tb" id="paletteBtn" title="Hızlı Komut Paleti (Ctrl+K)">⌘ Araç Ara</button>
-    <button class="tb" id="galleryBtn">✨ Şablonlar</button>
-    <button class="tb" id="panelToggleBtn">📊 CAS & Çıktı</button>
+    <button class="tb" id="paletteBtn" data-i18n="btnSearch" title="Quick Command Palette (Ctrl+K)">⌘ Search</button>
+    <button class="tb" id="galleryBtn" data-i18n="btnTemplates">✨ Templates</button>
+    <button class="tb" id="panelToggleBtn" data-i18n="btnCasCode">📊 CAS & Code</button>
+    <button class="tb on" id="langToggleBtn" title="Switch Language (English / Türkçe)">🌐 EN</button>
     <div class="group">
-      <button class="tb on" data-set-theme="purple" title="Orijinal Mor Tema">✦</button>
-      <button class="tb" data-set-theme="dark" title="Gece Modu">🌙</button>
-      <button class="tb" data-set-theme="light" title="Sade Beyaz Tema">☀️</button>
+      <button class="tb on" data-set-theme="purple" title="Purple Theme">✦</button>
+      <button class="tb" data-set-theme="dark" title="Dark Mode">🌙</button>
+      <button class="tb" data-set-theme="light" title="Light Mode">☀️</button>
     </div>
-    <button class="tb" id="focusBtn" title="Sade Odak Görünümü">🎯 Sade</button>
-    <button class="tb" id="undoBtn" title="Geri Al (Ctrl+Z)">↶</button>
-    <button class="tb" id="exportJsonBtn" title="JSON İndir">💾</button>
-    <button class="tb" id="exportPngBtn" title="PNG İndir">🖼</button>
+    <button class="tb" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+    <button class="tb" id="exportPngBtn" title="Download PNG">🖼</button>
   </div>
 </header>
 
 <div class="workspace">
-  <aside>
+  <aside id="leftSidebar">
     <div class="panel-head">
-      <span>Cebir & İnşa Penceresi</span>
-      <div style="display:flex;gap:5px;align-items:center">
+      <span data-i18n="algebraTitle">Algebra View</span>
+      <div style="display:flex;gap:4px;align-items:center">
         <span id="objCount" style="color:var(--muted);font-weight:500"></span>
-        <button class="mini-btn" id="kpToggleBtn" title="Matematik Klavyesi">⌨</button>
-        <button class="mini-btn" id="clearAllBtn" title="Tümünü Temizle">🗑</button>
+        <button class="mini-btn" id="slidersToggleBtn" title="Parameter Sliders (a, b, c)">🎚️ a,b,c</button>
+        <button class="mini-btn" id="kpToggleBtn" title="Math Keypad">⌨</button>
+        <button class="mini-btn" id="clearAllBtn" title="Clear All">🗑</button>
       </div>
     </div>
 
     <form class="input-form" id="algebraForm">
       <div class="input-row">
-        <input id="exprInput" placeholder="f(x)=a*sin(b*x), x^2+y^2=9, DüzgünÇokgen(A,B,6)" autocomplete="off" spellcheck="false">
-        <button class="btn-primary" type="submit">Çiz</button>
+        <input id="exprInput" placeholder="f(x)=sin(x), z=sin(x)*cos(y), Sphere((0,0,1),2)" autocomplete="off" spellcheck="false">
+        <button class="btn-primary" id="plotBtn" data-i18n="btnPlot" type="submit">Plot</button>
       </div>
       <div class="chips">
-        <button type="button" class="chip" data-insert="f(x) = a * sin(b * x)">f(x)=a·sin(bx)</button>
+        <button type="button" class="chip" data-insert="z = sin(x) * cos(y)">🧊 z=sin(x)cos(y)</button>
+        <button type="button" class="chip" data-insert="f(x) = a * sin(b * x)">a·sin(bx)</button>
         <button type="button" class="chip" data-insert="x^2 + y^2 = 9">x²+y²=9</button>
-        <button type="button" class="chip" data-insert="DüzgünÇokgen(A, B, 6)">Altıgen</button>
-        <button type="button" class="chip" data-insert="Kesiştir(f, g)">Kesiştir(f,g)</button>
-        <button type="button" class="chip" data-insert="VektörAlanı(-y, x)">VektörAlanı</button>
+        <button type="button" class="chip" id="chipSphere" data-insert="Sphere((0, 0, 1), 2)">🌐 Sphere</button>
       </div>
-      <div class="ac-box" id="acBox"></div>
     </form>
 
-    <div class="sliders">
+    <div class="sliders" id="slidersDrawer">
       <div class="slider-row">
         <strong>a=<span id="valA">1.5</span></strong>
         <input type="range" id="rngA" min="-5" max="5" step="0.1" value="1.5">
@@ -467,58 +478,62 @@ textarea.code-out {
     </div>
 
     <div class="search-bar">
-      <input id="filterInput" placeholder="Nesnelerde ara (örn. A, f, Çember)...">
+      <input id="filterInput" placeholder="Search objects...">
     </div>
 
     <div class="obj-list" id="objList"></div>
     <div class="keypad" id="keypad"></div>
-    <div style="padding:8px 12px;border-top:1px solid var(--border);background:var(--panel-2);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
+    <div style="padding:7px 10px;border-top:1px solid var(--border);background:var(--panel-2);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)">
       <span>✦ Math Wizard Studio</span>
-      <a href="https://efe-arslan-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-glow);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px">Made by Efe Arslan ↗</a>
+      <a href="https://efe-arslan-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-glow);font-weight:700;text-decoration:none">Made by Efe Arslan ↗</a>
     </div>
   </aside>
 
   <main>
     <canvas id="cv"></canvas>
+    <div id="cv3d"></div>
 
     <div class="canvas-island">
-      <button class="island-btn on" data-grid="cartesian">⊞ Kartezyen</button>
-      <button class="island-btn" data-grid="polar">◎ Kutupsal</button>
-      <button class="island-btn" data-grid="isometric">⬡ İzometrik</button>
+      <button class="island-btn on" id="mode2dBtn">📐 2D</button>
+      <button class="island-btn" id="mode3dBtn">🧊 3D</button>
       <div class="sb-sep"></div>
-      <button class="island-btn on" id="snapBtn" title="Izgara ve nesnelere mıknatıslanma">🧲 Snap</button>
-      <button class="island-btn" id="zoomFitBtn" title="Görünümü Sıfırla">⤢ Sıfırla</button>
+      <button class="island-btn on" data-grid="cartesian" data-i18n="gridCart">⊞ Cartesian</button>
+      <button class="island-btn" data-grid="polar" data-i18n="gridPolar">◎ Polar</button>
+      <button class="island-btn" data-grid="isometric" data-i18n="gridIso">⬡ Isometric</button>
+      <div class="sb-sep"></div>
+      <button class="island-btn on" id="snapBtn" title="Snap to grid and points">🧲 Snap</button>
+      <button class="island-btn" id="zoomFitBtn" data-i18n="btnReset" title="Reset View">⤢ Reset</button>
     </div>
 
     <div class="step-badge" id="stepBadge">
-      <span id="stepText">Adım 1</span>
-      <button type="button" id="cancelStepBtn">İptal (Esc)</button>
+      <span id="stepText">Step 1</span>
+      <button type="button" id="cancelStepBtn" data-i18n="btnCancelEsc">Cancel (Esc)</button>
     </div>
 
     <div class="style-bar" id="styleBar">
       <div class="swatches" id="swatches"></div>
       <div class="sb-sep"></div>
-      <button class="sb-btn" id="dashBtn">─── Düz</button>
-      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)" title="Çizgi Kalınlığı / Nokta Boyutu">
+      <button class="sb-btn" id="dashBtn">─── Solid</button>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)" title="Line Width / Point Size">
         <span>✏️</span>
-        <input type="range" id="sizeRange" min="1" max="8" step="0.5" value="2.5" style="width:58px;accent-color:var(--accent)">
+        <input type="range" id="sizeRange" min="1" max="8" step="0.5" value="2.5" style="width:56px;accent-color:var(--accent)">
         <strong id="sizeVal" style="color:var(--text);min-width:26px">2.5</strong>
       </label>
-      <label id="fillWrap" style="display:none;align-items:center;gap:4px;font-size:11px;color:var(--muted)" title="İç Dolgu Opaklığı">
+      <label id="fillWrap" style="display:none;align-items:center;gap:4px;font-size:11px;color:var(--muted)" title="Fill Opacity">
         <span>💧</span>
-        <input type="range" id="fillRange" min="0" max="0.9" step="0.05" value="0.24" style="width:64px;accent-color:var(--accent)">
+        <input type="range" id="fillRange" min="0" max="0.9" step="0.05" value="0.24" style="width:60px;accent-color:var(--accent)">
         <strong id="fillVal" style="color:var(--text);min-width:28px">24%</strong>
       </label>
       <div class="sb-sep"></div>
-      <button class="sb-btn" id="renameBtn">✎ İsim</button>
-      <button class="sb-btn" id="labelModeBtn">Etiket</button>
-      <button class="sb-btn" id="traceBtn">✨ İz</button>
-      <button class="sb-btn" id="resetLblBtn" title="Etiket konumunu sıfırla">⌖</button>
+      <button class="sb-btn" id="renameBtn" data-i18n="btnRename">✎ Rename</button>
+      <button class="sb-btn" id="labelModeBtn">Label</button>
+      <button class="sb-btn" id="traceBtn" data-i18n="btnTrace">✨ Trace</button>
+      <button class="sb-btn" id="resetLblBtn" title="Reset label position">⌖</button>
     </div>
 
     <div class="hud">
       <div class="pill" id="coordHud">x: 0.00, y: 0.00</div>
-      <div class="pill guide" id="guideHud">Sürükleyerek kaydır, etiketleri 54px yarıçap içinde taşı veya araç seç.</div>
+      <div class="pill guide" id="guideHud">Clean canvas ready. Switch to 🧊 3D mode above or enter an equation.</div>
     </div>
 
     <div class="floating-controls">
@@ -531,31 +546,29 @@ textarea.code-out {
   <section class="right-panel" id="rightPanel">
     <div class="tabs">
       <button class="tab-btn on" data-tab="casTab">🧮 CAS</button>
-      <button class="tab-btn" data-tab="tableTab">📋 Tablo</button>
-      <button class="tab-btn" data-tab="codeTab">📤 Kod Çıktısı</button>
+      <button class="tab-btn" data-tab="tableTab" data-i18n="tabTable">📋 Table</button>
+      <button class="tab-btn" data-tab="codeTab" data-i18n="tabCode">📤 Code Export</button>
     </div>
 
     <div class="tab-pane open" id="casTab">
       <form class="input-row" id="casForm">
-        <input id="casInput" placeholder="Türev(x^3+sin(x)), Çöz(x^2-5x+6=0), Genişlet((x+2)^3)">
-        <button class="btn-primary" type="submit">Hesapla</button>
+        <input id="casInput" placeholder="Derivative(x^3+sin(x)), Solve(x^2-5x+6=0)">
+        <button class="btn-primary" id="casCalcBtn" data-i18n="btnCompute" type="submit">Compute</button>
       </form>
       <div class="chips">
-        <button type="button" class="chip cas-chip" data-cas="Türev(x^4 + a*sin(x), x)">Türev</button>
-        <button type="button" class="chip cas-chip" data-cas="İntegral(3*x^2 + cos(x), x)">İntegral</button>
-        <button type="button" class="chip cas-chip" data-cas="Çöz(x^2 - 5*x + 6 = 0, x)">Çöz</button>
-        <button type="button" class="chip cas-chip" data-cas="Genişlet((x + 3)^3)">Genişlet</button>
-        <button type="button" class="chip cas-chip" data-cas="ÇarpanlaraAyır(x^2 - 9)">Çarpanlar</button>
+        <button type="button" class="chip cas-chip" id="casChipDeriv" data-cas="Derivative(x^4 + a*sin(x), x)">Derivative</button>
+        <button type="button" class="chip cas-chip" id="casChipInt" data-cas="Integral(3*x^2 + cos(x), x)">Integral</button>
+        <button type="button" class="chip cas-chip" id="casChipSolve" data-cas="Solve(x^2 - 5*x + 6 = 0, x)">Solve</button>
       </div>
       <div id="casHistory" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
     <div class="tab-pane" id="tableTab">
       <div style="display:flex;gap:6px;align-items:center;font-size:12px">
-        <span>Başlangıç:</span><input id="tblStart" type="number" value="-3" step="1" style="width:54px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
-        <span>Bitiş:</span><input id="tblEnd" type="number" value="3" step="1" style="width:54px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
-        <span>Adım:</span><input id="tblStep" type="number" value="1" step="0.5" style="width:54px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
-        <button class="mini-btn" id="refreshTblBtn">Yenile</button>
+        <span data-i18n="lblStart">Start:</span><input id="tblStart" type="number" value="-3" step="1" style="width:52px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
+        <span data-i18n="lblEnd">End:</span><input id="tblEnd" type="number" value="3" step="1" style="width:52px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
+        <span data-i18n="lblStep">Step:</span><input id="tblStep" type="number" value="1" step="0.5" style="width:52px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px">
+        <button class="mini-btn" id="refreshTblBtn" data-i18n="btnRefresh">Refresh</button>
       </div>
       <div id="tableWrap"></div>
     </div>
@@ -564,7 +577,7 @@ textarea.code-out {
       <div style="display:flex;gap:6px">
         <button class="sb-btn on" id="fmtGgbBtn">GeoGebra Script</button>
         <button class="sb-btn" id="fmtTikzBtn">LaTeX / TikZ</button>
-        <button class="mini-btn" id="copyCodeBtn" style="margin-left:auto">📋 Kopyala</button>
+        <button class="mini-btn" id="copyCodeBtn" data-i18n="btnCopy" style="margin-left:auto">📋 Copy</button>
       </div>
       <textarea class="code-out" id="codeOut" readonly></textarea>
     </div>
@@ -575,27 +588,27 @@ textarea.code-out {
 
 <div class="modal-bg" id="galleryModal">
   <div class="modal">
-    <div class="modal-head"><span>✨ Hazır Matematik & Geometri Şablonları</span><button class="mini-btn" id="closeGalleryBtn">✕</button></div>
+    <div class="modal-head"><span data-i18n="modalTemplatesTitle">✨ Math & Geometry Templates</span><button class="mini-btn" id="closeGalleryBtn">✕</button></div>
     <div class="gallery-grid" id="galleryGrid"></div>
   </div>
 </div>
 
 <div class="modal-bg" id="paletteModal">
   <div class="modal">
-    <div class="modal-head"><span>⌘ Hızlı Araç & Komut Paleti</span><button class="mini-btn" id="closePaletteBtn">✕</button></div>
-    <input id="paletteSearch" placeholder="Araç veya komut adı yazın (örn. Düzgün, Kesişim, İntegral)..." style="background:var(--bg);border:1px solid var(--accent);color:var(--text);padding:9px 11px;border-radius:9px;outline:none">
+    <div class="modal-head"><span data-i18n="modalPaletteTitle">⌘ Quick Tool & Command Palette</span><button class="mini-btn" id="closePaletteBtn">✕</button></div>
+    <input id="paletteSearch" placeholder="Type tool or command name (e.g. 3D, Sphere, Regular, Intersect)..." style="background:var(--bg);border:1px solid var(--accent);color:var(--text);padding:9px 11px;border-radius:9px;outline:none">
     <div id="paletteList" style="display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto"></div>
   </div>
 </div>
 
 <div class="modal-bg" id="promptModal">
   <div class="modal" style="width:min(380px,100%)">
-    <div class="modal-head"><span id="promptTitle">Değer Girin</span><button class="mini-btn" id="closePromptBtn">✕</button></div>
-    <label id="promptLabel" style="font-size:12.5px;color:var(--muted)">Değer:</label>
+    <div class="modal-head"><span id="promptTitle">Enter Value</span><button class="mini-btn" id="closePromptBtn">✕</button></div>
+    <label id="promptLabel" style="font-size:12.5px;color:var(--muted)">Value:</label>
     <input id="promptInput" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:9px;outline:none">
     <div style="display:flex;justify-content:flex-end;gap:8px">
-      <button class="mini-btn" id="cancelPromptBtn">İptal</button>
-      <button class="btn-primary" id="okPromptBtn" style="padding:7px 14px">Uygula</button>
+      <button class="mini-btn" id="cancelPromptBtn" data-i18n="btnCancel">Cancel</button>
+      <button class="btn-primary" id="okPromptBtn" data-i18n="btnApply" style="padding:7px 14px">Apply</button>
     </div>
   </div>
 </div>
@@ -606,8 +619,235 @@ const cv = $("cv"), ctx = cv.getContext("2d");
 const PALETTE = ["#c77dff", "#ff70a6", "#70d6ff", "#ffd670", "#52f2c0", "#ff9f43", "#a29bfe"];
 const LABEL_RADIUS_MAX = 54;
 
+const I18N = {
+  en: {
+    toolMove: "↖ Move", toolPoint: "• Point", toolIntersect: "✖ Intersect",
+    menuLines: "📏 Lines ▾", titleLines: "📏 Line & Vector",
+    toolSegment: "📏 Segment", toolLine: "╱ Infinite Line", toolVector: "↗️ Vector",
+    hint2pts: "2 pts", hint3pts: "3 pts", hintCenterPt: "center + pt", hintVertices: "vertices", hint2vN: "2 pts + n", hintPtLine: "pt + line",
+    menuShapes: "⬡ Shapes ▾", titleShapes: "⬡ Closed Shapes & 3D",
+    toolCircle: "◯ Circle", toolPolygon: "⬠ Free Polygon", toolRegPoly: "⬡ Regular Polygon",
+    actSphere: "🌐 Add 3D Sphere", actCube: "🧊 Add 3D Cube",
+    menuConstruct: "📐 Construct ▾", titleConstruct: "✨ Euclidean Constructions",
+    toolMidpoint: "📍 Midpoint", toolPerp: "⊥ Perpendicular", toolParallel: "∥ Parallel Line",
+    toolPerpBis: "✂️ Perp. Bisector", toolAngle: "📐 Angle Measure", toolAngleBis: "🧭 Angle Bisector",
+    menuAnalysis: "∫ Calculus ▾", titleAnalysis: "🚀 Differential & Integral",
+    actDeriv: "∂ Plot Derivative f'(x)", hintSelFn: "selected fn",
+    actInt: "∫ Definite Integral", hintArea: "area",
+    actTan: "📐 Tangent Line", hintLastX: "last x",
+    actRoots: "🎯 Roots & Extrema", hintScan: "scan",
+    actTaylor: "🪄 Taylor Polynomial", hintDeg2: "degree 2",
+    actRiemann: "📊 Riemann Midpoint Sum",
+    actVecField: "🌪️ Vector Field",
+    btnSearch: "⌘ Search", btnTemplates: "✨ Templates", btnCasCode: "📊 CAS & Code",
+    algebraTitle: "Algebra View", btnPlot: "Plot",
+    exprPlaceholder: "f(x)=sin(x), z=sin(x)*cos(y), Sphere((0,0,1),2)",
+    filterPlaceholder: "Search objects...",
+    gridCart: "⊞ Cartesian", gridPolar: "◎ Polar", gridIso: "⬡ Isometric",
+    btnReset: "⤢ Reset", btnCancelEsc: "Cancel (Esc)",
+    btnRename: "✎ Rename", btnTrace: "✨ Trace",
+    tabTable: "📋 Table", tabCode: "📤 Code Export",
+    casPlaceholder: "Derivative(x^3+sin(x)), Solve(x^2-5x+6=0)", btnCompute: "Compute",
+    lblStart: "Start:", lblEnd: "End:", lblStep: "Step:", btnRefresh: "Refresh", btnCopy: "📋 Copy",
+    modalTemplatesTitle: "✨ Math & Geometry Templates",
+    modalPaletteTitle: "⌘ Quick Tool & Command Palette",
+    palettePlaceholder: "Type tool or command name (e.g. 3D, Sphere, Regular, Intersect)...",
+    btnCancel: "Cancel", btnApply: "Apply",
+    emptyList: "No objects yet.<br>Enter an equation above (e.g. <b>z = sin(x)*cos(y)</b>, <b>f(x) = x^2 - 3</b>) or pick a tool from the top bar.",
+    guideWelcome: "Clean canvas ready. Switch to 🧊 3D mode above or enter an equation.",
+    guide3d: "🧊 3D Space active: Drag to orbit with inertia, scroll to zoom.",
+    guide2d: "📐 2D Plane view active.",
+    guideUndone: "Last action undone.",
+    guideNothingUndo: "Nothing to undo.",
+    guideCleared: "Canvas cleared.",
+    guideCopied: "📋 Code copied to clipboard!",
+    guideNoIntersect: "🔍 No intersection points found in visible range.",
+    guideIntersected: n => `✨ Created ${n} live intersection point(s).`,
+    guideRegPoly: n => `Created regular ${n}-gon.`,
+    guideNeedFn: "Please create a function f(x) first.",
+    guideNoRoots: "No real roots found in [-15, 15].",
+    guideTracesCleared: "✨ All motion traces cleared.",
+    dashSolid: "─── Solid", dashDashed: "- - Dashed", dashDotted: "··· Dotted",
+    lblModes: { name: "Label: Name", val: "Label: Value", nameVal: "Label: Name+Val", hidden: "Label: Hidden" },
+    steps: {
+      point: "Click anywhere on the canvas to place a point",
+      intersect1: "Intersect (1/2): Select first line, curve, or circle",
+      intersect2: "Intersect (2/2): Click second object",
+      segment1: "Segment (1/2): Select start point",
+      segment2: "Segment (2/2): Select end point",
+      line1: "Infinite Line (1/2): Select first point",
+      line2: "Infinite Line (2/2): Select second point",
+      vector1: "Vector (1/2): Select origin point",
+      vector2: "Vector (2/2): Select terminal point",
+      circle1: "Circle (1/2): Select center point",
+      circle2: "Circle (2/2): Select point on circle",
+      poly1: "Polygon: Click first vertex",
+      polyN: (n, f) => `Polygon (${n} vertices): Continue or click first vertex (${f})`,
+      reg1: "Regular Polygon (1/2): Select first edge vertex",
+      reg2: "Regular Polygon (2/2): Select second vertex & enter sides",
+      mid1: "Midpoint (1/2): Select first point",
+      mid2: "Midpoint (2/2): Select second point",
+      perp1: "Perpendicular (1/2): Select point",
+      perp2: "Perpendicular (2/2): Select reference line",
+      par1: "Parallel (1/2): Select point",
+      par2: "Parallel (2/2): Select reference line",
+      pbis1: "Perp. Bisector (1/2): Select first point",
+      pbis2: "Perp. Bisector (2/2): Select second point",
+      angle: n => `Angle (${n + 1}/3): Select ${n === 1 ? "vertex" : "ray"} point`,
+      abis: n => `Angle Bisector (${n + 1}/3): Select ${n === 1 ? "vertex" : "ray"} point`
+    },
+    ctx: {
+      deriv: "∂ Plot Derivative f'(x)",
+      int: "∫ Integral Area [-2, 2]",
+      roots: "🎯 Mark Roots",
+      intersect: "✖ Intersect with Another Object",
+      editCoord: "🎯 Edit Coordinates",
+      traceOn: "✨ Enable Trace",
+      traceOff: "✨ Disable Trace",
+      rename: "✎ Rename",
+      hide: "👁 Hide",
+      show: "👁 Show",
+      dup: "⧉ Duplicate",
+      del: "🗑 Delete Object",
+      clearAll: "🧹 Clear Entire Scene",
+      addPt: (x, y) => `📍 Add Point Here (${x}, ${y})`,
+      undo: "↶ Undo Last Action",
+      resetView: "⤢ Reset View",
+      clearTraces: "✨ Clear Traces"
+    },
+    prompt: {
+      regTitle: "Regular Polygon", regLabel: "Number of sides (3 – 24):",
+      renameTitle: "Rename Object", renameLabel: "New name:",
+      coordTitle: "Edit Coordinates", coordLabel: name => `New (x, y) coordinates for ${name}:`
+    },
+    palette: [
+      { label: "🧊 Switch to 3D Space View", run: () => setViewMode("3d") },
+      { label: "📐 Switch to 2D Plane View", run: () => setViewMode("2d") },
+      { label: "⬡ Draw Regular Polygon", run: () => setTool("regPolygon") },
+      { label: "✖ Intersect Two Objects", run: () => setTool("intersect") },
+      { label: "🌐 Add 3D Sphere", run: () => $("add3dSphereAct").click() },
+      { label: "🧊 Add 3D Cube", run: () => $("add3dCubeAct").click() },
+      { label: "✨ Open Template Gallery", run: () => $("galleryModal").classList.add("open") }
+    ]
+  },
+  tr: {
+    toolMove: "↖ Taşı", toolPoint: "• Nokta", toolIntersect: "✖ Kesişim",
+    menuLines: "📏 Çizgiler ▾", titleLines: "📏 Doğru & Vektör",
+    toolSegment: "📏 Doğru Parçası", toolLine: "╱ Sonsuz Doğru", toolVector: "↗️ Vektör",
+    hint2pts: "2 nokta", hint3pts: "3 nokta", hintCenterPt: "merkez + nokta", hintVertices: "köşeler", hint2vN: "2 köşe + n", hintPtLine: "nokta + doğru",
+    menuShapes: "⬡ Şekiller ▾", titleShapes: "⬡ Kapalı Şekiller & 3D",
+    toolCircle: "◯ Çember", toolPolygon: "⬠ Serbest Çokgen", toolRegPoly: "⬡ Düzgün Çokgen",
+    actSphere: "🌐 3D Küre Ekle", actCube: "🧊 3D Küp Ekle",
+    menuConstruct: "📐 İnşa ▾", titleConstruct: "✨ Öklid İnşaları",
+    toolMidpoint: "📍 Orta Nokta", toolPerp: "⊥ Dik Doğru", toolParallel: "∥ Paralel Doğru",
+    toolPerpBis: "✂️ Orta Dikme", toolAngle: "📐 Açı Ölçer", toolAngleBis: "🧭 Açıortay",
+    menuAnalysis: "∫ Analiz ▾", titleAnalysis: "🚀 Diferansiyel & İntegral",
+    actDeriv: "∂ Türev f'(x) Çiz", hintSelFn: "seçili fn",
+    actInt: "∫ Belirli İntegral", hintArea: "alan",
+    actTan: "📐 Teğet Doğrusu", hintLastX: "son x",
+    actRoots: "🎯 Kökler & Ekstremum", hintScan: "tarama",
+    actTaylor: "🪄 Taylor Polinomu", hintDeg2: "2. derece",
+    actRiemann: "📊 Riemann Orta Toplam",
+    actVecField: "🌪️ Vektör Alanı",
+    btnSearch: "⌘ Ara", btnTemplates: "✨ Şablonlar", btnCasCode: "📊 CAS & Kod",
+    algebraTitle: "Cebir Penceresi", btnPlot: "Çiz",
+    exprPlaceholder: "f(x)=sin(x), z=sin(x)*cos(y), Küre((0,0,1),2)",
+    filterPlaceholder: "Nesnelerde ara...",
+    gridCart: "⊞ Kartezyen", gridPolar: "◎ Kutupsal", gridIso: "⬡ İzometrik",
+    btnReset: "⤢ Sıfırla", btnCancelEsc: "İptal (Esc)",
+    btnRename: "✎ İsim", btnTrace: "✨ İz",
+    tabTable: "📋 Tablo", tabCode: "📤 Kod Çıktısı",
+    casPlaceholder: "Türev(x^3+sin(x)), Çöz(x^2-5x+6=0)", btnCompute: "Hesapla",
+    lblStart: "Başlangıç:", lblEnd: "Bitiş:", lblStep: "Adım:", btnRefresh: "Yenile", btnCopy: "📋 Kopyala",
+    modalTemplatesTitle: "✨ Hazır Matematik & Geometri Şablonları",
+    modalPaletteTitle: "⌘ Hızlı Araç & Komut Paleti",
+    palettePlaceholder: "Araç veya komut adı yazın (örn. 3D, Küre, Düzgün, Kesişim)...",
+    btnCancel: "İptal", btnApply: "Uygula",
+    emptyList: "Henüz nesne yok.<br>Yukarıdan denklem yazın (örn. <b>z = sin(x)*cos(y)</b>, <b>f(x) = x^2 - 3</b>) veya üstteki araçlardan seçim yapın.",
+    guideWelcome: "Temiz tuval hazır. Üstten 🧊 3D moduna geçebilir veya denklem yazabilirsiniz.",
+    guide3d: "🧊 3D Uzay aktif: Döndürmek için sürükleyin, yakınlaştırmak için kaydırın.",
+    guide2d: "📐 2D Düzlem görünümü aktif.",
+    guideUndone: "Son işlem geri alındı.",
+    guideNothingUndo: "Geri alınacak adım yok.",
+    guideCleared: "Tüm sahne temizlendi.",
+    guideCopied: "📋 Kod panoya kopyalandı!",
+    guideNoIntersect: "🔍 Görünür aralıkta kesişim noktası bulunamadı.",
+    guideIntersected: n => `✨ ${n} canlı kesişim noktası oluşturuldu.`,
+    guideRegPoly: n => `${n} kenarlı düzgün çokgen oluşturuldu.`,
+    guideNeedFn: "Önce bir fonksiyon f(x) oluşturun.",
+    guideNoRoots: "[-15, 15] aralığında reel kök bulunamadı.",
+    guideTracesCleared: "✨ Tüm hareket izleri temizlendi.",
+    dashSolid: "─── Düz", dashDashed: "- - Kesikli", dashDotted: "··· Noktalı",
+    lblModes: { name: "Etiket: Ad", val: "Etiket: Değer", nameVal: "Etiket: Ad+Değer", hidden: "Etiket: Gizli" },
+    steps: {
+      point: "Tuvalde bir yere tıklayarak nokta oluşturun",
+      intersect1: "Kesişim (1/2): İlk doğru, eğri veya çemberi seçin",
+      intersect2: "Kesişim (2/2): İkinci nesneye tıklayın",
+      segment1: "Doğru Parçası (1/2): Başlangıç noktasını seçin",
+      segment2: "Doğru Parçası (2/2): Bitiş noktasına tıklayın",
+      line1: "Sonsuz Doğru (1/2): İlk noktayı seçin",
+      line2: "Sonsuz Doğru (2/2): İkinci noktaya tıklayın",
+      vector1: "Vektör (1/2): Başlangıç noktasını seçin",
+      vector2: "Vektör (2/2): Uç noktaya tıklayın",
+      circle1: "Çember (1/2): Merkez noktasını seçin",
+      circle2: "Çember (2/2): Çember üzerindeki noktayı seçin",
+      poly1: "Çokgen: İlk köşeyi tıklayın",
+      polyN: (n, f) => `Çokgen (${n} köşe): Devam edin veya ilk köşeye (${f}) tıklayın`,
+      reg1: "Düzgün Çokgen (1/2): İlk kenar köşesini seçin",
+      reg2: "Düzgün Çokgen (2/2): İkinci köşeyi seçip kenar sayısını girin",
+      mid1: "Orta Nokta (1/2): İlk noktayı seçin",
+      mid2: "Orta Nokta (2/2): İkinci noktayı seçin",
+      perp1: "Dik Doğru (1/2): Geçeceği noktayı seçin",
+      perp2: "Dik Doğru (2/2): Referans doğruya tıklayın",
+      par1: "Paralel Doğru (1/2): Geçeceği noktayı seçin",
+      par2: "Paralel Doğru (2/2): Referans doğruya tıklayın",
+      pbis1: "Orta Dikme (1/2): İlk noktayı seçin",
+      pbis2: "Orta Dikme (2/2): İkinci noktayı seçin",
+      angle: n => `Açı (${n + 1}/3): ${n === 1 ? "Köşe noktasını" : "Kol noktasını"} seçin`,
+      abis: n => `Açıortay (${n + 1}/3): ${n === 1 ? "Köşe noktasını" : "Kol noktasını"} seçin`
+    },
+    ctx: {
+      deriv: "∂ Türevini Çiz f'(x)",
+      int: "∫ İntegral Alanı [-2, 2]",
+      roots: "🎯 Köklerini İşaretle",
+      intersect: "✖ Başka Nesneyle Kesiştir",
+      editCoord: "🎯 Koordinat Düzenle",
+      traceOn: "✨ İz Bırak",
+      traceOff: "✨ İzi Durdur",
+      rename: "✎ Yeniden Adlandır",
+      hide: "👁 Gizle",
+      show: "👁 Göster",
+      dup: "⧉ Çoğalt",
+      del: "🗑 Nesneyi Sil",
+      clearAll: "🧹 Tüm Sahneyi Sil",
+      addPt: (x, y) => `📍 Buraya Nokta Ekle (${x}, ${y})`,
+      undo: "↶ Son İşlemi Geri Al",
+      resetView: "⤢ Görünümü Sıfırla",
+      clearTraces: "✨ İzleri Temizle"
+    },
+    prompt: {
+      regTitle: "Düzgün Çokgen", regLabel: "Kenar sayısını girin (3 – 24):",
+      renameTitle: "Nesne Adı", renameLabel: "Yeni isim:",
+      coordTitle: "Koordinat Düzenle", coordLabel: name => `${name} için yeni (x, y) koordinatı:`
+    },
+    palette: [
+      { label: "🧊 3D Uzay Görünümüne Geç", run: () => setViewMode("3d") },
+      { label: "📐 2D Düzlem Görünümüne Geç", run: () => setViewMode("2d") },
+      { label: "⬡ Düzgün Çokgen Çiz", run: () => setTool("regPolygon") },
+      { label: "✖ İki Nesneyi Kesiştir", run: () => setTool("intersect") },
+      { label: "🌐 3D Küre Ekle", run: () => $("add3dSphereAct").click() },
+      { label: "🧊 3D Küp Ekle", run: () => $("add3dCubeAct").click() },
+      { label: "✨ Şablon Galerisini Aç", run: () => $("galleryModal").classList.add("open") }
+    ]
+  }
+};
+
+const T = () => I18N[S.lang];
+
 const S = {
+  lang: "en",
   theme: "purple",
+  viewMode: "2d",
   tool: "move",
   gridMode: "cartesian",
   snap: true,
@@ -638,35 +878,63 @@ let isRestoring = false;
 
 const guide = msg => { $("guideHud").textContent = msg; };
 
-// Matematik Derleyici
+function applyLanguage(lang) {
+  S.lang = lang;
+  document.documentElement.lang = lang;
+  const dict = T();
+  $("langToggleBtn").textContent = lang === "en" ? "🌐 EN" : "🌐 TR";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  $("exprInput").placeholder = dict.exprPlaceholder;
+  $("filterInput").placeholder = dict.filterPlaceholder;
+  $("casInput").placeholder = dict.casPlaceholder;
+  $("paletteSearch").placeholder = dict.palettePlaceholder;
+  $("chipSphere").textContent = lang === "en" ? "🌐 Sphere" : "🌐 Küre";
+  $("chipSphere").dataset.insert = lang === "en" ? "Sphere((0, 0, 1), 2)" : "Küre((0, 0, 1), 2)";
+  $("casChipDeriv").textContent = lang === "en" ? "Derivative" : "Türev";
+  $("casChipDeriv").dataset.cas = lang === "en" ? "Derivative(x^4 + a*sin(x), x)" : "Türev(x^4 + a*sin(x), x)";
+  $("casChipInt").textContent = lang === "en" ? "Integral" : "İntegral";
+  $("casChipInt").dataset.cas = lang === "en" ? "Integral(3*x^2 + cos(x), x)" : "İntegral(3*x^2 + cos(x), x)";
+  $("casChipSolve").textContent = lang === "en" ? "Solve" : "Çöz";
+  $("casChipSolve").dataset.cas = lang === "en" ? "Solve(x^2 - 5*x + 6 = 0, x)" : "Çöz(x^2 - 5*x + 6 = 0, x)";
+  renderGallery();
+  updateStepBadge();
+  render();
+  guide(dict.guideWelcome);
+}
+
+// Matematik İfade Derleyici (x, y, a, b, c)
+const fnCache = new Map();
 const MATH_ENV = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan,
-  asin: Math.asin, acos: Math.acos, atan: Math.atan,
+  asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2,
   sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
   sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
   ln: Math.log, log: Math.log10, exp: Math.exp,
   floor: Math.floor, ceil: Math.ceil, round: Math.round,
-  sign: Math.sign, min: Math.min, max: Math.max,
-  pi: Math.PI, e: Math.E
+  min: Math.min, max: Math.max, pow: Math.pow, sign: Math.sign,
+  pi: Math.PI, PI: Math.PI, e: Math.E, E: Math.E
 };
-const fnCache = new Map();
 
-function compile(src) {
-  const key = src + "|" + S.objects.filter(o => o.type === "fn").map(o => o.fname + ":" + o.expr).join(";");
+function compile(expr) {
+  const key = `${expr}|${S.objects.filter(o => o.type === "fn").map(o => o.fname + ":" + o.expr).join(";")}`;
   if (fnCache.has(key)) return fnCache.get(key);
-  let s = String(src)
-    .replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/\^/g, "**")
-    .replace(/(\d|\))\s*(?=[a-zA-Z(])/g, "$1*")
-    .replace(/\b([xyabcθt])\s+(?=[a-zA-Z(\d])/g, "$1*")
-    .replace(/(?<![a-zA-Z_])([xyabcθt])(?=\()/g, "$1*")
-    .replace(/\s+/g, "");
-  s = s.replace(/(^|[(,+\-/]|(?<!\*)\*)-(?=[\w(.])/g, "$1(-1)*");
+
+  let s = String(expr)
+    .replace(/π/g, "pi")
+    .replace(/√\s*\(/g, "sqrt(")
+    .replace(/\|([^|]+)\|/g, "abs($1)")
+    .replace(/\^/g, "**")
+    .replace(/(\d)([a-zA-Z(])/g, "$1*$2")
+    .replace(/\)(\d|[a-zA-Z(])/g, ")*$1");
 
   const userFns = {};
   for (const o of S.objects) {
-    if (o.type === "fn" && o.fname && o.expr !== src) {
-      userFns[o.fname] = (vx) => {
-        try { return compile(o.expr)(vx, 0); } catch { return NaN; }
+    if (o.type === "fn" && o.fname && o.expr !== expr) {
+      userFns[o.fname] = x => {
+        try { return compile(o.expr)(x); } catch { return NaN; }
       };
     }
   }
@@ -676,14 +944,14 @@ function compile(src) {
 
   const rawFn = new Function("x", "y", "a", "b", "c", "θ", "t", ...envKeys, `return (${s});`);
   const wrapped = (x, y = 0, θ = 0, t = 0) => rawFn(x, y, S.a, S.b, S.c, θ, t, ...envVals);
-  if (typeof wrapped(1.1) !== "number") throw new Error("Geçersiz ifade");
+  if (typeof wrapped(1.1, 1.1) !== "number") throw new Error(S.lang === "en" ? "Invalid expression" : "Geçersiz ifade");
   fnCache.set(key, wrapped);
   return wrapped;
 }
 
 // Koordinat Dönüşümleri
-const W = () => cv.clientWidth;
-const H = () => cv.clientHeight;
+const W = () => cv.clientWidth || 800;
+const H = () => cv.clientHeight || 600;
 const toS = (x, y) => ({ x: W() / 2 + S.ox + x * S.scale, y: H() / 2 + S.oy - y * S.scale });
 const toW = (px, py) => ({ x: (px - W() / 2 - S.ox) / S.scale, y: -(py - H() / 2 - S.oy) / S.scale });
 
@@ -716,10 +984,10 @@ function getPointCoords(name, depth = 0) {
   if (depth > 8 || !name) return null;
   const o = S.objects.find(item => item.name === name);
   if (!o) return null;
-  if (o.type === "point") return { x: o.x, y: o.y };
+  if (o.type === "point" || o.type === "point3d") return { x: o.x, y: o.y, z: o.z || 0 };
   if (o.type === "midpoint") {
     const p1 = getPointCoords(o.p1, depth + 1), p2 = getPointCoords(o.p2, depth + 1);
-    return p1 && p2 ? { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 } : null;
+    return p1 && p2 ? { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, z: ((p1.z || 0) + (p2.z || 0)) / 2 } : null;
   }
   if (o.type === "regVertex") {
     const p1 = getPointCoords(o.p1, depth + 1), p2 = getPointCoords(o.p2, depth + 1);
@@ -733,13 +1001,13 @@ function getPointCoords(name, depth = 0) {
       cy += side * Math.sin(ang);
       ang += extAngle;
     }
-    return { x: cx, y: cy };
+    return { x: cx, y: cy, z: 0 };
   }
   if (o.type === "intersectPt") {
     const o1 = S.objects.find(x => x.id === o.ref1);
     const o2 = S.objects.find(x => x.id === o.ref2);
     const pts = getIntersectionPair(o1, o2);
-    return pts[o.idx] || null;
+    return pts[o.idx] ? { ...pts[o.idx], z: 0 } : null;
   }
   return null;
 }
@@ -934,11 +1202,12 @@ function getIntersectionPair(o1, o2) {
 function spawnDynamicIntersections(o1, o2) {
   const pts = getIntersectionPair(o1, o2);
   if (!pts.length) {
-    guide("🔍 Görünür aralıkta kesişim noktası bulunamadı.");
+    guide(T().guideNoIntersect);
     return;
   }
   const l1 = o1.fname || o1.lname || o1.raw;
   const l2 = o2.fname || o2.lname || o2.raw;
+  const fnWord = S.lang === "en" ? "Intersect" : "Kesiştir";
   pts.forEach((p, idx) => {
     const name = nextPointName();
     addObject({
@@ -947,12 +1216,12 @@ function spawnDynamicIntersections(o1, o2) {
       ref1: o1.id,
       ref2: o2.id,
       idx,
-      raw: `${name} = Kesiştir(${l1}, ${l2})`,
+      raw: `${name} = ${fnWord}(${l1}, ${l2})`,
       color: "#52f2c0",
       labelMode: "nameVal"
     });
   });
-  guide(`✨ Harika! ${pts.length} canlı kesişim noktası oluşturuldu.`);
+  guide(T().guideIntersected(pts.length));
 }
 
 // Düzgün Çokgen Üretici
@@ -968,7 +1237,7 @@ function createRegularPolygon(p1Name, p2Name, n) {
       p2: p2Name,
       n: sides,
       index: k,
-      raw: `${vName} (Köşe ${k + 1})`,
+      raw: `${vName} (${S.lang === "en" ? "Vertex" : "Köşe"} ${k + 1})`,
       labelMode: "name"
     });
     verts.push(vName);
@@ -979,39 +1248,103 @@ function createRegularPolygon(p1Name, p2Name, n) {
     vertices: verts,
     isRegular: true,
     n: sides,
-    raw: `DüzgünÇokgen(${p1Name}, ${p2Name}, ${sides})`,
+    raw: `${S.lang === "en" ? "RegularPolygon" : "DüzgünÇokgen"}(${p1Name}, ${p2Name}, ${sides})`,
     labelMode: "val"
   });
-  guide(`${sides} kenarlı düzgün çokgen oluşturuldu.`);
+  guide(T().guideRegPoly(sides));
 }
 
-// Cebir Girişi Ayrıştırıcı
+// Cebir Girişi Ayrıştırıcı (2D & 3D - Çift Dilli EN/TR)
 function parseAlgebraInput(rawText) {
   const s = rawText.trim();
   if (!s) return;
 
-  const regM = s.match(/^DüzgünÇokgen\s*\(\s*([A-Z]\w*)\s*,\s*([A-Z]\w*)\s*,\s*(\d+)\s*\)$/i);
+  if (/\b[abc]\b/.test(s)) {
+    $("slidersDrawer").classList.add("open");
+    $("slidersToggleBtn").classList.add("on");
+  }
+
+  // 3D Yüzey: z = f(x, y)
+  const surfM = s.match(/^(?:([a-z])\s*\(\s*x\s*,\s*y\s*\)|z)\s*=\s*(.+)$/i);
+  if (surfM) {
+    const fname = surfM[1] || nextFuncOrLineName();
+    const expr = surfM[2].trim();
+    compile(expr);
+    addObject({ type: "surface3d", fname, expr, raw: `${fname}(x, y) = ${expr}`, fillOpacity: 0.78, color: "#70d6ff" });
+    setViewMode("3d");
+    return;
+  }
+
+  // 3D Küre: Sphere((x,y,z), r) veya Küre((x,y,z), r)
+  const sphM = s.match(/^(?:Sphere|Küre)\s*\(\s*(?:\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)|([A-Z]\w*))\s*,\s*([^)]+)\s*\)$/i);
+  if (sphM) {
+    let cx = 0, cy = 0, cz = 0;
+    if (sphM[4]) {
+      const p = getPointCoords(sphM[4].toUpperCase());
+      if (!p) throw new Error(S.lang === "en" ? "Center point not found" : "Merkez noktası bulunamadı");
+      cx = p.x; cy = p.y; cz = p.z || 0;
+    } else {
+      cx = compile(sphM[1])(0); cy = compile(sphM[2])(0); cz = compile(sphM[3])(0);
+    }
+    const r = Math.max(0.2, compile(sphM[5])(0));
+    const lbl = S.lang === "en" ? "Sphere" : "Küre";
+    addObject({ type: "sphere3d", lname: nextFuncOrLineName(), cx, cy, cz, r, raw: `${lbl}((${cx}, ${cy}, ${cz}), ${r})`, fillOpacity: 0.65, color: "#c77dff" });
+    setViewMode("3d");
+    return;
+  }
+
+  // 3D Küp: Cube((x,y,z), a) veya Küp((x,y,z), a)
+  const cubeM = s.match(/^(?:Cube|Küp)\s*\(\s*(?:\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)|([A-Z]\w*))\s*,\s*([^)]+)\s*\)$/i);
+  if (cubeM) {
+    let cx = 0, cy = 0, cz = 0;
+    if (cubeM[4]) {
+      const p = getPointCoords(cubeM[4].toUpperCase());
+      if (!p) throw new Error(S.lang === "en" ? "Center point not found" : "Merkez noktası bulunamadı");
+      cx = p.x; cy = p.y; cz = p.z || 0;
+    } else {
+      cx = compile(cubeM[1])(0); cy = compile(cubeM[2])(0); cz = compile(cubeM[3])(0);
+    }
+    const size = Math.max(0.2, compile(cubeM[5])(0));
+    const lbl = S.lang === "en" ? "Cube" : "Küp";
+    addObject({ type: "cube3d", lname: nextFuncOrLineName(), cx, cy, cz, size, raw: `${lbl}((${cx}, ${cy}, ${cz}), ${size})`, fillOpacity: 0.6, color: "#52f2c0" });
+    setViewMode("3d");
+    return;
+  }
+
+  // 3D Nokta: P = (x, y, z)
+  const pt3M = s.match(/^(?:([A-Z]\w*)\s*=\s*)?\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)$/);
+  if (pt3M) {
+    const name = pt3M[1] || nextPointName();
+    const x = compile(pt3M[2])(0), y = compile(pt3M[3])(0), z = compile(pt3M[4])(0);
+    if (![x, y, z].every(Number.isFinite)) throw new Error(S.lang === "en" ? "Invalid 3D coordinates" : "Geçersiz 3D koordinat");
+    addObject({ type: "point3d", name, x: +x.toFixed(3), y: +y.toFixed(3), z: +z.toFixed(3), raw: `${name} = (${+x.toFixed(2)}, ${+y.toFixed(2)}, ${+z.toFixed(2)})`, labelMode: "nameVal" });
+    setViewMode("3d");
+    return;
+  }
+
+  const regM = s.match(/^(?:RegularPolygon|DüzgünÇokgen)\s*\(\s*([A-Z]\w*)\s*,\s*([A-Z]\w*)\s*,\s*(\d+)\s*\)$/i);
   if (regM) {
     createRegularPolygon(regM[1].toUpperCase(), regM[2].toUpperCase(), +regM[3]);
     return;
   }
 
-  const intM = s.match(/^Kesiştir\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
+  const intM = s.match(/^(?:Intersect|Kesiştir)\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
   if (intM) {
     const findByRef = ref => {
       const r = ref.trim();
       return S.objects.find(o => o.fname === r || o.lname === r || o.name === r || o.raw === r);
     };
     const o1 = findByRef(intM[1]), o2 = findByRef(intM[2]);
-    if (!o1 || !o2) throw new Error("Nesne bulunamadı");
+    if (!o1 || !o2) throw new Error(S.lang === "en" ? "Object not found" : "Nesne bulunamadı");
     spawnDynamicIntersections(o1, o2);
     return;
   }
 
-  const vfM = s.match(/^VektörAlanı\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
+  const vfM = s.match(/^(?:VectorField|VektörAlanı)\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
   if (vfM) {
     compile(vfM[1]); compile(vfM[2]);
-    addObject({ type: "vecField", dx: vfM[1].trim(), dy: vfM[2].trim(), raw: `VektörAlanı(${vfM[1].trim()}, ${vfM[2].trim()})`, color: "#52f2c0" });
+    const lbl = S.lang === "en" ? "VectorField" : "VektörAlanı";
+    addObject({ type: "vecField", dx: vfM[1].trim(), dy: vfM[2].trim(), raw: `${lbl}(${vfM[1].trim()}, ${vfM[2].trim()})`, color: "#52f2c0" });
     return;
   }
 
@@ -1019,7 +1352,7 @@ function parseAlgebraInput(rawText) {
   if (ptM) {
     const name = ptM[1] || nextPointName();
     const x = compile(ptM[2])(0), y = compile(ptM[3])(0);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error("Geçersiz koordinat");
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error(S.lang === "en" ? "Invalid coordinates" : "Geçersiz koordinat");
     addObject({ type: "point", name, x: +x.toFixed(4), y: +y.toFixed(4), raw: `${name} = (${+x.toFixed(2)}, ${+y.toFixed(2)})`, labelMode: "nameVal" });
     return;
   }
@@ -1043,7 +1376,7 @@ function parseAlgebraInput(rawText) {
 
   if (s.includes("=")) {
     const parts = s.split("=");
-    if (parts.length !== 2) throw new Error("Geçersiz eşitlik");
+    if (parts.length !== 2) throw new Error(S.lang === "en" ? "Invalid equation" : "Geçersiz eşitlik");
     const expr = `(${parts[0].trim()}) - (${parts[1].trim()})`;
     compile(expr);
     addObject({ type: "implicit", lname: nextFuncOrLineName(), expr, raw: `${parts[0].trim()} = ${parts[1].trim()}`, labelMode: "name" });
@@ -1065,14 +1398,14 @@ function saveSnapshot() {
 }
 
 function undo() {
-  if (undoStack.length < 2) return guide("Geri alınacak adım yok.");
+  if (undoStack.length < 2) return guide(T().guideNothingUndo);
   undoStack.pop();
   isRestoring = true;
   S.objects = JSON.parse(undoStack[undoStack.length - 1]);
   S.sel = null;
   render();
   isRestoring = false;
-  guide("Son işlem geri alındı.");
+  guide(T().guideUndone);
 }
 
 function addObject(obj) {
@@ -1100,6 +1433,11 @@ function addObject(obj) {
 
 // Ölçüm & Etiket Metni
 function formatObjectValue(o) {
+  const isEn = S.lang === "en";
+  if (o.type === "point3d") return `(${o.x.toFixed(2)}, ${o.y.toFixed(2)}, ${o.z.toFixed(2)})`;
+  if (o.type === "sphere3d") return `r = ${o.r}, ${isEn ? "Vol" : "Hacim"} = ${((4 / 3) * Math.PI * o.r ** 3).toFixed(2)}`;
+  if (o.type === "cube3d") return `a = ${o.size}, ${isEn ? "Vol" : "Hacim"} = ${(o.size ** 3).toFixed(2)}`;
+  if (o.type === "surface3d") return `z = ${o.expr}`;
   if (o.name) {
     const p = getPointCoords(o.name);
     return p ? `(${p.x.toFixed(2)}, ${p.y.toFixed(2)})` : "?";
@@ -1110,7 +1448,7 @@ function formatObjectValue(o) {
   }
   if (o.type === "circle") {
     const c = getCircleParams(o);
-    return c ? `r = ${c.r.toFixed(2)}, Alan = ${(Math.PI * c.r * c.r).toFixed(2)}` : "";
+    return c ? `r = ${c.r.toFixed(2)}, ${isEn ? "Area" : "Alan"} = ${(Math.PI * c.r * c.r).toFixed(2)}` : "";
   }
   if (o.type === "polygon") {
     const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean);
@@ -1121,7 +1459,7 @@ function formatObjectValue(o) {
         area += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
         per += Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y);
       }
-      return `Alan = ${(Math.abs(area) / 2).toFixed(2)}, Ç = ${per.toFixed(2)}`;
+      return `${isEn ? "Area" : "Alan"} = ${(Math.abs(area) / 2).toFixed(2)}, ${isEn ? "P" : "Ç"} = ${per.toFixed(2)}`;
     }
   }
   if (o.type === "angle") {
@@ -1133,7 +1471,7 @@ function formatObjectValue(o) {
       return `${o.lname || "α"} = ${deg.toFixed(1)}°`;
     }
   }
-  if (o.type === "integral") return `Alan = ${o.area.toFixed(3)}`;
+  if (o.type === "integral") return `${isEn ? "Area" : "Alan"} = ${o.area.toFixed(3)}`;
   return "";
 }
 
@@ -1188,13 +1526,18 @@ function getObjectAnchorWorld(o) {
   return null;
 }
 
-// Canvas Çizim Motoru
+// 2D Canvas Çizim Motoru
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const r = cv.parentElement.getBoundingClientRect();
   cv.width = Math.max(1, r.width * dpr);
   cv.height = Math.max(1, r.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (threeState.renderer) {
+    threeState.renderer.setSize(Math.max(1, r.width), Math.max(1, r.height));
+    threeState.camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
+    threeState.camera.updateProjectionMatrix();
+  }
   draw();
 }
 
@@ -1202,7 +1545,6 @@ function drawGrid() {
   const w = W(), h = H(), orig = toS(0, 0);
   const isLight = S.theme === "light";
   const minorCol = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.055)";
-  const majorCol = isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.12)";
   const axisCol = isLight ? "rgba(15,23,42,0.45)" : "rgba(255,255,255,0.38)";
   const lblCol = isLight ? "#64748b" : "#94a3b8";
 
@@ -1261,7 +1603,6 @@ function drawGrid() {
     }
   }
 
-  // Ana Eksenler ve Sayılar
   ctx.strokeStyle = axisCol;
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(0, orig.y); ctx.lineTo(w, orig.y); ctx.stroke();
@@ -1293,22 +1634,24 @@ function drawArrowHead(x1, y1, x2, y2, size = 10) {
 }
 
 function draw() {
+  if (S.viewMode === "3d") {
+    rebuild3DScene();
+    return;
+  }
   const w = W(), h = H(), orig = toS(0, 0);
   const isLight = S.theme === "light";
   ctx.clearRect(0, 0, w, h);
   drawGrid();
   labelHitBoxes.clear();
 
-  // İzler
   for (const t of S.traces) {
     const sp = toS(t.x, t.y);
     ctx.fillStyle = getRenderColor(t.color) + "55";
     ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Nesneler
   for (const ob of S.objects) {
-    if (!ob.visible) continue;
+    if (!ob.visible || ["surface3d", "sphere3d", "cube3d", "point3d"].includes(ob.type)) continue;
     const col = getRenderColor(ob.color);
     const isSel = S.sel === ob.id;
     ctx.save();
@@ -1469,9 +1812,8 @@ function draw() {
     ctx.restore();
   }
 
-  // Noktalar (Üst Katman)
   for (const ob of S.objects) {
-    if (!ob.visible || !ob.name) continue;
+    if (!ob.visible || !ob.name || ob.type === "point3d") continue;
     const p = getPointCoords(ob.name);
     if (!p) continue;
     if (ob.trace) S.traces.push({ x: p.x, y: p.y, color: ob.color });
@@ -1491,9 +1833,8 @@ function draw() {
     ctx.restore();
   }
 
-  // Tüm Nesnelerin Etiketleri (54px Yarıçap Sınırı & Sürükleme Rehber Çemberi)
   for (const ob of S.objects) {
-    if (!ob.visible) continue;
+    if (!ob.visible || ["surface3d", "sphere3d", "cube3d", "point3d"].includes(ob.type)) continue;
     const text = getObjectLabelText(ob);
     if (!text) continue;
     const anchorW = getObjectAnchorWorld(ob);
@@ -1531,7 +1872,6 @@ function draw() {
     labelHitBoxes.set(ob.id, { x: bx, y: by, w: boxW, h: boxH, anchorS });
   }
 
-  // Canlı Hayalet Önizleme (Çok adımlı araçlarda)
   if (S.pending.length > 0 && S.mouseWorld) {
     const mS = toS(S.mouseWorld.x, S.mouseWorld.y);
     ctx.save();
@@ -1563,7 +1903,6 @@ function draw() {
     ctx.restore();
   }
 
-  // Mıknatıs Vurgusu
   if (S.snapTarget) {
     const sp = toS(S.snapTarget.x, S.snapTarget.y);
     ctx.save();
@@ -1574,143 +1913,269 @@ function draw() {
   }
 }
 
-// Seçim ve Hit-Testing
-function hitTestPoint(px, py) {
-  for (let i = S.objects.length - 1; i >= 0; i--) {
-    const o = S.objects[i];
-    if (!o.visible || !o.name) continue;
-    const p = getPointCoords(o.name);
-    if (!p) continue;
-    const sp = toS(p.x, p.y);
-    if (Math.hypot(sp.x - px, sp.y - py) <= 13) return o;
-  }
-  return null;
-}
-
-function hitTestLabel(px, py) {
-  const entries = Array.from(labelHitBoxes.entries()).reverse();
-  for (const [id, box] of entries) {
-    if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
-      return S.objects.find(o => o.id === id) || null;
-    }
-  }
-  return null;
-}
-
-function distToSegmentPx(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
-  if (l2 < 1e-6) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
-function hitTestObject(px, py) {
-  const pt = hitTestPoint(px, py);
-  if (pt) return pt;
-  const wp = toW(px, py);
-  for (let i = S.objects.length - 1; i >= 0; i--) {
-    const o = S.objects[i];
-    if (!o.visible) continue;
-    if (o.type === "fn") {
-      try {
-        const y = compile(o.expr)(wp.x);
-        if (Number.isFinite(y) && Math.abs(toS(wp.x, y).y - py) <= 10) return o;
-      } catch {}
-    } else if (o.type === "implicit") {
-      try {
-        const f = compile(o.expr);
-        const h = 0.02;
-        const v = f(wp.x, wp.y);
-        const gx = (f(wp.x + h, wp.y) - f(wp.x - h, wp.y)) / (2 * h);
-        const gy = (f(wp.x, wp.y + h) - f(wp.x, wp.y - h)) / (2 * h);
-        const grad = Math.hypot(gx, gy) || 1;
-        if ((Math.abs(v) / grad) * S.scale <= 11) return o;
-      } catch {}
-    } else if (o.type === "circle") {
-      const c = getCircleParams(o);
-      if (c && Math.abs(Math.hypot(wp.x - c.cx, wp.y - c.cy) - c.r) * S.scale <= 10) return o;
-    } else if (getLineEndpoints(o)) {
-      const ep = getLineEndpoints(o);
-      const s1 = toS(ep.p1.x, ep.p1.y), s2 = toS(ep.p2.x, ep.p2.y);
-      if (o.type === "segment" || o.type === "vector") {
-        if (distToSegmentPx(px, py, s1.x, s1.y, s2.x, s2.y) <= 10) return o;
-      } else {
-        const dx = s2.x - s1.x, dy = s2.y - s1.y, len = Math.hypot(dx, dy);
-        if (len > 1e-6 && Math.abs((px - s1.x) * dy - (py - s1.y) * dx) / len <= 10) return o;
-      }
-    } else if (o.type === "polygon") {
-      const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean).map(p => toS(p.x, p.y));
-      for (let k = 0; k < pts.length; k++) {
-        const n = (k + 1) % pts.length;
-        if (distToSegmentPx(px, py, pts[k].x, pts[k].y, pts[n].x, pts[n].y) <= 10) return o;
-      }
-    }
-  }
-  return null;
-}
-
-function getOrCreatePointAt(px, py) {
-  const existing = hitTestPoint(px, py);
-  if (existing) return existing.name;
-  const wp = toW(px, py);
-  const x = S.snap ? Math.round(wp.x * 2) / 2 : +wp.x.toFixed(2);
-  const y = S.snap ? Math.round(wp.y * 2) / 2 : +wp.y.toFixed(2);
-  const name = nextPointName();
-  addObject({ type: "point", name, x, y, raw: `${name} = (${x}, ${y})`, labelMode: "nameVal" });
-  return name;
-}
-
-// Adım Rozeti & Araç Yönetimi
-const TOOL_STEPS = {
-  point: ["Nokta koymak için tuvale tıklayın"],
-  segment: ["Adım 1/2: Başlangıç noktasını seçin", "Adım 2/2: Bitiş noktasını seçin"],
-  line: ["Adım 1/2: Doğru üzerindeki 1. noktayı seçin", "Adım 2/2: 2. noktayı seçin"],
-  vector: ["Adım 1/2: Vektör başlangıcını seçin", "Adım 2/2: Vektör bitişini seçin"],
-  circle: ["Adım 1/2: Çember merkezini seçin", "Adım 2/2: Çember üzerindeki noktayı seçin"],
-  polygon: ["Köşeleri sırayla tıklayın (bitirmek için ilk noktaya tıklayın)"],
-  regPolygon: ["Adım 1/2: İlk köşe noktasını seçin", "Adım 2/2: İkinci köşe noktasını seçin"],
-  intersect: ["Adım 1/2: Kesiştirilecek 1. nesneye tıklayın", "Adım 2/2: Kesiştirilecek 2. nesneye tıklayın"],
-  midpoint: ["Adım 1/2: 1. noktayı seçin", "Adım 2/2: 2. noktayı seçin"],
-  perp: ["Adım 1/2: Geçeceği noktayı seçin", "Adım 2/2: Dik olunacak doğruya tıklayın"],
-  parallel: ["Adım 1/2: Geçeceği noktayı seçin", "Adım 2/2: Paralel olunacak doğruya tıklayın"],
-  perpBisector: ["Adım 1/2: 1. noktayı seçin", "Adım 2/2: 2. noktayı seçin"],
-  angle: ["Adım 1/3: 1. kenar noktası", "Adım 2/3: Köşe noktası", "Adım 3/3: 2. kenar noktası"],
-  angleBisector: ["Adım 1/3: 1. kenar noktası", "Adım 2/3: Köşe noktası", "Adım 3/3: 2. kenar noktası"]
+// ==========================================
+// THREE.JS 3D UZAY & YÜZEY MOTORU
+// ==========================================
+const threeState = {
+  inited: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  dynamicGroup: null,
+  gridHelper: null,
+  theta: 0.78,
+  phi: 1.05,
+  velTheta: 0,
+  velPhi: 0,
+  animId: null,
+  radius: 15,
+  target: { x: 0, y: 0, z: 0 },
+  drag: null
 };
 
-function updateStepBadge() {
-  const badge = $("stepBadge");
-  const steps = TOOL_STEPS[S.tool];
-  if (!steps || S.tool === "move") { badge.classList.remove("open"); return; }
-  const idx = Math.min(S.pending.length, steps.length - 1);
-  $("stepText").textContent = steps[idx];
-  badge.classList.add("open");
+function updateThreeCamera() {
+  if (!threeState.inited) return;
+  const r = threeState.radius, th = threeState.theta, ph = threeState.phi;
+  threeState.camera.position.set(
+    threeState.target.x + r * Math.sin(ph) * Math.cos(th),
+    threeState.target.y + r * Math.cos(ph),
+    threeState.target.z + r * Math.sin(ph) * Math.sin(th)
+  );
+  threeState.camera.lookAt(threeState.target.x, threeState.target.y, threeState.target.z);
+  threeState.renderer.render(threeState.scene, threeState.camera);
 }
 
-function setTool(t) {
-  S.tool = t;
-  S.pending = [];
-  document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
-  document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
-  cv.style.cursor = t === "move" ? "grab" : "crosshair";
-  updateStepBadge();
-  draw();
+function initThreeEngine() {
+  if (threeState.inited || typeof THREE === "undefined") return;
+  const container = $("cv3d");
+  const w = container.clientWidth || 800, h = container.clientHeight || 600;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 500);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  container.innerHTML = "";
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const dir1 = new THREE.DirectionalLight(0xffffff, 0.85);
+  dir1.position.set(10, 18, 12);
+  scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0x9d4edd, 0.45);
+  dir2.position.set(-12, -8, -10);
+  scene.add(dir2);
+
+  const grid = new THREE.GridHelper(20, 20, 0x9d4edd, 0x392270);
+  scene.add(grid);
+
+  // X (Kırmızı), Y (Yeşil), Z (Mavi - Dikey) Eksenleri
+  const addAxis = (p1, p2, col) => {
+    const geom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p1), new THREE.Vector3(...p2)]);
+    scene.add(new THREE.Line(geom, new THREE.LineBasicMaterial({ color: col })));
+  };
+  addAxis([-10, 0, 0], [10, 0, 0], 0xff5d8f);
+  addAxis([0, 0, -10], [0, 0, 10], 0x52f2c0);
+  addAxis([0, -8, 0], [0, 8, 0], 0x70d6ff);
+
+  const dynamicGroup = new THREE.Group();
+  scene.add(dynamicGroup);
+
+  threeState.inited = true;
+  threeState.scene = scene;
+  threeState.camera = camera;
+  threeState.renderer = renderer;
+  threeState.dynamicGroup = dynamicGroup;
+  threeState.gridHelper = grid;
+
+  const dom = renderer.domElement;
+  dom.addEventListener("pointerdown", e => {
+    threeState.velTheta = 0;
+    threeState.velPhi = 0;
+    threeState.drag = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, lastTime: performance.now(), theta: threeState.theta, phi: threeState.phi };
+    dom.style.cursor = "grabbing";
+  });
+  window.addEventListener("pointermove", e => {
+    if (!threeState.drag || S.viewMode !== "3d") return;
+    const now = performance.now();
+    const dt = Math.max(8, now - threeState.drag.lastTime);
+    const stepX = e.clientX - threeState.drag.lastX;
+    const stepY = e.clientY - threeState.drag.lastY;
+    const dTheta = -stepX * 0.008;
+    const dPhi = -stepY * 0.008;
+    threeState.theta += dTheta;
+    threeState.phi = Math.max(0.15, Math.min(Math.PI - 0.15, threeState.phi + dPhi));
+    threeState.velTheta = dTheta * (16.67 / dt);
+    threeState.velPhi = dPhi * (16.67 / dt);
+    threeState.drag.lastX = e.clientX;
+    threeState.drag.lastY = e.clientY;
+    threeState.drag.lastTime = now;
+    updateThreeCamera();
+  });
+  window.addEventListener("pointerup", () => {
+    if (threeState.drag) {
+      if (performance.now() - threeState.drag.lastTime > 60) {
+        threeState.velTheta = 0;
+        threeState.velPhi = 0;
+      }
+      threeState.drag = null;
+    }
+    if (S.viewMode === "3d") dom.style.cursor = "grab";
+  });
+  dom.addEventListener("wheel", e => {
+    e.preventDefault();
+    threeState.radius = Math.max(4, Math.min(45, threeState.radius * (e.deltaY > 0 ? 1.1 : 0.9)));
+    updateThreeCamera();
+  }, { passive: false });
+
+  const startMomentumLoop = () => {
+    const tick = () => {
+      threeState.animId = requestAnimationFrame(tick);
+      if (S.viewMode !== "3d" || threeState.drag) return;
+      if (Math.abs(threeState.velTheta) > 0.0001 || Math.abs(threeState.velPhi) > 0.0001) {
+        threeState.theta += threeState.velTheta;
+        threeState.phi = Math.max(0.15, Math.min(Math.PI - 0.15, threeState.phi + threeState.velPhi));
+        threeState.velTheta *= 0.94;
+        threeState.velPhi *= 0.94;
+        updateThreeCamera();
+      }
+    };
+    if (!threeState.animId) tick();
+  };
+  startMomentumLoop();
+
+  updateThreeCamera();
 }
 
-// Modal Prompt Yardımcısı
-function openPromptModal(title, label, defaultVal) {
+function rebuild3DScene() {
+  initThreeEngine();
+  if (!threeState.inited) return;
+  const grp = threeState.dynamicGroup;
+  while (grp.children.length > 0) {
+    const ch = grp.children[0];
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+    grp.remove(ch);
+  }
+
+  // Koordinat eşlemesi: Math (x, y, z) -> Three.js (x, z, -y)
+  for (const ob of S.objects) {
+    if (!ob.visible) continue;
+    const colHex = parseInt(getRenderColor(ob.color).replace("#", ""), 16);
+    const alpha = ob.fillOpacity > 0 ? ob.fillOpacity : 0.72;
+
+    if (ob.type === "surface3d") {
+      try {
+        const fn = compile(ob.expr);
+        const seg = 52, span = 6;
+        const geom = new THREE.PlaneGeometry(span * 2, span * 2, seg, seg);
+        const pos = geom.attributes.position;
+        const colors = [];
+        let minZ = Infinity, maxZ = -Infinity;
+        const zVals = [];
+        for (let i = 0; i < pos.count; i++) {
+          const mx = pos.getX(i), my = pos.getY(i);
+          let mz = fn(mx, my);
+          if (!Number.isFinite(mz)) mz = 0;
+          mz = Math.max(-8, Math.min(8, mz));
+          zVals.push(mz);
+          if (mz < minZ) minZ = mz;
+          if (mz > maxZ) maxZ = mz;
+        }
+        const rangeZ = Math.max(0.5, maxZ - minZ);
+        for (let i = 0; i < pos.count; i++) {
+          const mx = pos.getX(i), my = pos.getY(i), mz = zVals[i];
+          pos.setXYZ(i, mx, mz, -my);
+          const t = (mz - minZ) / rangeZ;
+          const c = new THREE.Color().setHSL(0.75 - t * 0.62, 0.85, 0.58);
+          colors.push(c.r, c.g, c.b);
+        }
+        geom.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        geom.computeVertexNormals();
+        const mat = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: alpha, shininess: 60 });
+        grp.add(new THREE.Mesh(geom, mat));
+        const wireMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.14 });
+        grp.add(new THREE.Mesh(geom, wireMat));
+      } catch {}
+    } else if (ob.type === "sphere3d") {
+      const geom = new THREE.SphereGeometry(ob.r, 36, 24);
+      const mat = new THREE.MeshPhongMaterial({ color: colHex, transparent: true, opacity: alpha, shininess: 75 });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.set(ob.cx, ob.cz, -ob.cy);
+      grp.add(mesh);
+    } else if (ob.type === "cube3d") {
+      const geom = new THREE.BoxGeometry(ob.size, ob.size, ob.size);
+      const mat = new THREE.MeshPhongMaterial({ color: colHex, transparent: true, opacity: alpha });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.set(ob.cx, ob.cz, -ob.cy);
+      grp.add(mesh);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0xffffff }));
+      edges.position.copy(mesh.position);
+      grp.add(edges);
+    } else if (ob.type === "point3d" || ob.name) {
+      const p = getPointCoords(ob.name);
+      if (p) {
+        const geom = new THREE.SphereGeometry(0.18, 16, 16);
+        const mesh = new THREE.Mesh(geom, new THREE.MeshPhongMaterial({ color: colHex }));
+        mesh.position.set(p.x, p.z || 0, -p.y);
+        grp.add(mesh);
+      }
+    } else if (ob.type === "polygon") {
+      const pts = ob.vertices.map(v => getPointCoords(v)).filter(Boolean);
+      if (pts.length >= 3) {
+        const shape = new THREE.Shape();
+        shape.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i].x, pts[i].y);
+        shape.closePath();
+        const geom = new THREE.ShapeGeometry(shape);
+        geom.rotateX(-Math.PI / 2);
+        const mat = new THREE.MeshPhongMaterial({ color: colHex, side: THREE.DoubleSide, transparent: true, opacity: ob.fillOpacity || 0.35 });
+        grp.add(new THREE.Mesh(geom, mat));
+      }
+    } else if (ob.type === "circle") {
+      const c = getCircleParams(ob);
+      if (c) {
+        const geom = new THREE.RingGeometry(Math.max(0.01, c.r - 0.05), c.r + 0.05, 64);
+        geom.rotateX(-Math.PI / 2);
+        const mesh = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: colHex, side: THREE.DoubleSide }));
+        mesh.position.set(c.cx, 0.01, -c.cy);
+        grp.add(mesh);
+      }
+    }
+  }
+  updateThreeCamera();
+}
+
+function setViewMode(mode) {
+  S.viewMode = mode;
+  document.body.classList.toggle("mode-3d", mode === "3d");
+  $("mode2dBtn").classList.toggle("on", mode === "2d");
+  $("mode3dBtn").classList.toggle("on", mode === "3d");
+  if (mode === "3d") {
+    rebuild3DScene();
+    guide(T().guide3d);
+  } else {
+    resizeCanvas();
+    guide(T().guide2d);
+  }
+}
+
+// ==========================================
+// YARDIMCI ÖZEL MODAL (PROMPT)
+// ==========================================
+function askCustomPrompt(title, label, defaultVal = "") {
   return new Promise(resolve => {
     $("promptTitle").textContent = title;
     $("promptLabel").textContent = label;
-    $("promptInput").value = defaultVal ?? "";
+    $("promptInput").value = defaultVal;
     $("promptModal").classList.add("open");
-    $("promptInput").focus();
-    $("promptInput").select();
+    setTimeout(() => { $("promptInput").focus(); $("promptInput").select(); }, 30);
+
     const cleanup = val => {
       $("promptModal").classList.remove("open");
       $("okPromptBtn").onclick = null;
       $("cancelPromptBtn").onclick = null;
       $("closePromptBtn").onclick = null;
+      $("promptInput").onkeydown = null;
       resolve(val);
     };
     $("okPromptBtn").onclick = () => cleanup($("promptInput").value);
@@ -1723,33 +2188,153 @@ function openPromptModal(title, label, defaultVal) {
   });
 }
 
-// Fare & Dokunmatik Etkileşimleri
-cv.addEventListener("pointerdown", async e => {
-  if (e.button === 2) return;
-  const r = cv.getBoundingClientRect();
-  const px = e.clientX - r.left, py = e.clientY - r.top;
-  const wp = toW(px, py);
-  S.lastX = wp.x;
+// ==========================================
+// FARE / DOKUNMATİK ETKİLEŞİMLER & YAKALAMA
+// ==========================================
+function findNearestPoint(px, py, maxDist = 14) {
+  let best = null, bestD = maxDist;
+  for (const o of S.objects) {
+    if (!o.visible || !o.name || o.type === "point3d") continue;
+    const p = getPointCoords(o.name);
+    if (!p) continue;
+    const sp = toS(p.x, p.y);
+    const d = Math.hypot(sp.x - px, sp.y - py);
+    if (d < bestD) { best = o; bestD = d; }
+  }
+  return best;
+}
 
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function findNearestObject(px, py) {
+  const pt = findNearestPoint(px, py, 14);
+  if (pt) return pt;
+  const wp = toW(px, py);
+  for (let i = S.objects.length - 1; i >= 0; i--) {
+    const o = S.objects[i];
+    if (!o.visible || ["surface3d", "sphere3d", "cube3d", "point3d"].includes(o.type)) continue;
+    if (o.type === "fn") {
+      try {
+        const y = compile(o.expr)(wp.x);
+        if (Number.isFinite(y) && Math.abs(toS(wp.x, y).y - py) < 11) return o;
+      } catch {}
+    } else if (o.type === "implicit") {
+      try {
+        const f = compile(o.expr);
+        const h = 0.02;
+        const val = f(wp.x, wp.y);
+        const gx = (f(wp.x + h, wp.y) - f(wp.x - h, wp.y)) / (2 * h);
+        const gy = (f(wp.x, wp.y + h) - f(wp.x, wp.y - h)) / (2 * h);
+        const grad = Math.hypot(gx, gy) || 1;
+        if (Math.abs(val) / grad * S.scale < 12) return o;
+      } catch {}
+    } else if (o.type === "circle") {
+      const c = getCircleParams(o);
+      if (c && Math.abs(Math.hypot(wp.x - c.cx, wp.y - c.cy) - c.r) * S.scale < 11) return o;
+    } else if (getLineEndpoints(o)) {
+      const ep = getLineEndpoints(o);
+      const s1 = toS(ep.p1.x, ep.p1.y), s2 = toS(ep.p2.x, ep.p2.y);
+      const d = (o.type === "segment" || o.type === "vector")
+        ? distToSegment(px, py, s1.x, s1.y, s2.x, s2.y)
+        : Math.abs((s2.y - s1.y) * px - (s2.x - s1.x) * py + s2.x * s1.y - s2.y * s1.x) / (Math.hypot(s2.x - s1.x, s2.y - s1.y) || 1);
+      if (d < 11) return o;
+    } else if (o.type === "polygon") {
+      const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean).map(p => toS(p.x, p.y));
+      for (let k = 0; k < pts.length; k++) {
+        const n = (k + 1) % pts.length;
+        if (distToSegment(px, py, pts[k].x, pts[k].y, pts[n].x, pts[n].y) < 11) return o;
+      }
+    }
+  }
+  return null;
+}
+
+function getSnappedWorld(px, py) {
+  const nearPt = findNearestPoint(px, py, 14);
+  if (nearPt) {
+    const p = getPointCoords(nearPt.name);
+    S.snapTarget = p;
+    return { x: p.x, y: p.y, existingPoint: nearPt };
+  }
+  const wp = toW(px, py);
+  if (!S.snap) { S.snapTarget = null; return wp; }
+  const rx = Math.round(wp.x * 2) / 2, ry = Math.round(wp.y * 2) / 2;
+  const sp = toS(rx, ry);
+  if (Math.hypot(sp.x - px, sp.y - py) < 11) {
+    S.snapTarget = { x: rx, y: ry };
+    return { x: rx, y: ry };
+  }
+  S.snapTarget = null;
+  return wp;
+}
+
+function getOrCreatePointAt(px, py) {
+  const snap = getSnappedWorld(px, py);
+  if (snap.existingPoint) return snap.existingPoint.name;
+  const name = nextPointName();
+  addObject({
+    type: "point",
+    name,
+    x: +snap.x.toFixed(3),
+    y: +snap.y.toFixed(3),
+    raw: `${name} = (${+snap.x.toFixed(2)}, ${+snap.y.toFixed(2)})`,
+    labelMode: "nameVal"
+  });
+  return name;
+}
+
+function updateStepBadge() {
+  const badge = $("stepBadge");
+  const txt = $("stepText");
+  if (S.tool === "move" && S.pending.length === 0) {
+    badge.classList.remove("open");
+    return;
+  }
+  const st = T().steps;
+  const msgs = {
+    point: st.point,
+    intersect: S.pending.length === 0 ? st.intersect1 : st.intersect2,
+    segment: S.pending.length === 0 ? st.segment1 : st.segment2,
+    line: S.pending.length === 0 ? st.line1 : st.line2,
+    vector: S.pending.length === 0 ? st.vector1 : st.vector2,
+    circle: S.pending.length === 0 ? st.circle1 : st.circle2,
+    polygon: S.pending.length === 0 ? st.poly1 : st.polyN(S.pending.length, S.pending[0]),
+    regPolygon: S.pending.length === 0 ? st.reg1 : st.reg2,
+    midpoint: S.pending.length === 0 ? st.mid1 : st.mid2,
+    perp: S.pending.length === 0 ? st.perp1 : st.perp2,
+    parallel: S.pending.length === 0 ? st.par1 : st.par2,
+    perpBisector: S.pending.length === 0 ? st.pbis1 : st.pbis2,
+    angle: st.angle(S.pending.length),
+    angleBisector: st.abis(S.pending.length)
+  };
+  if (msgs[S.tool]) {
+    txt.textContent = msgs[S.tool];
+    badge.classList.add("open");
+  } else {
+    badge.classList.remove("open");
+  }
+}
+
+function setTool(t) {
+  S.tool = t;
+  S.pending = [];
+  document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
+  document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
+  cv.style.cursor = t === "move" ? "grab" : "crosshair";
+  updateStepBadge();
+  draw();
+}
+
+async function handleCanvasClick(px, py) {
   if (S.tool === "move") {
-    const lblObj = hitTestLabel(px, py);
-    if (lblObj) {
-      S.dragLabel = lblObj.id;
-      S.sel = lblObj.id;
-      render();
-      return;
-    }
-    const pt = hitTestPoint(px, py);
-    if (pt && pt.type === "point") {
-      S.dragPoint = pt;
-      S.sel = pt.id;
-      render();
-      return;
-    }
-    const hit = hitTestObject(px, py);
+    const hit = findNearestObject(px, py);
     S.sel = hit ? hit.id : null;
-    S.panStart = { px, py, ox: S.ox, oy: S.oy };
-    cv.style.cursor = "grabbing";
+    if (hit && hit.type === "fn") S.lastX = +toW(px, py).x.toFixed(2);
     render();
     return;
   }
@@ -1760,11 +2345,8 @@ cv.addEventListener("pointerdown", async e => {
   }
 
   if (S.tool === "intersect") {
-    const hit = hitTestObject(px, py);
-    if (!hit || hit.name) {
-      guide("Kesiştirmek için bir doğru, çember veya fonksiyon eğrisine tıklayın.");
-      return;
-    }
+    const hit = findNearestObject(px, py);
+    if (!hit || hit.name) return guide("Lütfen kesiştirmek için iki doğru, eğri veya çember seçin.");
     S.pending.push(hit.id);
     S.sel = hit.id;
     updateStepBadge();
@@ -1772,11 +2354,78 @@ cv.addEventListener("pointerdown", async e => {
       const o1 = S.objects.find(x => x.id === S.pending[0]);
       const o2 = S.objects.find(x => x.id === S.pending[1]);
       S.pending = [];
-      spawnDynamicIntersections(o1, o2);
-      setTool("move");
-    } else {
-      guide(`1. nesne seçildi (${hit.fname || hit.lname || hit.raw}). Şimdi 2. nesneye tıklayın.`);
-      draw();
+      updateStepBadge();
+      if (o1 && o2) spawnDynamicIntersections(o1, o2);
+    }
+    return;
+  }
+
+  if (["segment", "line", "vector", "midpoint", "perpBisector"].includes(S.tool)) {
+    const pName = getOrCreatePointAt(px, py);
+    S.pending.push(pName);
+    updateStepBadge();
+    if (S.pending.length === 2) {
+      const [p1, p2] = S.pending;
+      S.pending = [];
+      updateStepBadge();
+      if (p1 === p2) return;
+      if (S.tool === "midpoint") {
+        const name = nextPointName();
+        addObject({ type: "midpoint", name, p1, p2, raw: `${name} = OrtaNokta(${p1}, ${p2})`, labelMode: "nameVal" });
+      } else {
+        const lname = nextFuncOrLineName();
+        const labels = { segment: `DoğruParçası(${p1}, ${p2})`, line: `Doğru(${p1}, ${p2})`, vector: `Vektör(${p1}, ${p2})`, perpBisector: `OrtaDikme(${p1}, ${p2})` };
+        addObject({ type: S.tool, lname, p1, p2, raw: `${lname}: ${labels[S.tool]}`, labelMode: S.tool === "segment" || S.tool === "vector" ? "val" : "name" });
+      }
+    }
+    return;
+  }
+
+  if (S.tool === "circle") {
+    const pName = getOrCreatePointAt(px, py);
+    S.pending.push(pName);
+    updateStepBadge();
+    if (S.pending.length === 2) {
+      const [center, edge] = S.pending;
+      S.pending = [];
+      updateStepBadge();
+      if (center === edge) return;
+      const lname = nextFuncOrLineName();
+      addObject({ type: "circle", lname, center, edge, raw: `${lname}: Çember(${center}, ${edge})`, labelMode: "val" });
+    }
+    return;
+  }
+
+  if (S.tool === "polygon") {
+    const pName = getOrCreatePointAt(px, py);
+    if (S.pending.length >= 3 && pName === S.pending[0]) {
+      const verts = [...S.pending];
+      S.pending = [];
+      updateStepBadge();
+      const lname = nextFuncOrLineName();
+      addObject({ type: "polygon", lname, vertices: verts, raw: `${lname}: Çokgen(${verts.join(", ")})`, labelMode: "val" });
+      return;
+    }
+    if (!S.pending.includes(pName)) {
+      S.pending.push(pName);
+      updateStepBadge();
+    }
+    return;
+  }
+
+  if (S.tool === "regPolygon") {
+    const pName = getOrCreatePointAt(px, py);
+    S.pending.push(pName);
+    updateStepBadge();
+    if (S.pending.length === 2) {
+      const [p1, p2] = S.pending;
+      S.pending = [];
+      updateStepBadge();
+      if (p1 === p2) return;
+      const ans = await askCustomPrompt(T().prompt.regTitle, T().prompt.regLabel, "6");
+      if (ans !== null && !isNaN(+ans) && +ans >= 3) {
+        createRegularPolygon(p1, p2, +ans);
+      }
     }
     return;
   }
@@ -1787,90 +2436,78 @@ cv.addEventListener("pointerdown", async e => {
       S.pending.push(pName);
       updateStepBadge();
     } else {
-      const hit = hitTestObject(px, py);
-      const ep = getLineEndpoints(hit);
-      if (!ep) { guide("Lütfen referans bir doğru veya doğru parçasına tıklayın."); return; }
-      const ptName = S.pending[0];
+      const hit = findNearestObject(px, py);
+      if (!hit || !getLineEndpoints(hit)) return guide("Lütfen geçerli bir doğru veya doğru parçasına tıklayın.");
+      const pt = S.pending[0];
+      S.pending = [];
+      updateStepBadge();
       const lname = nextFuncOrLineName();
-      const lref = hit.lname || hit.raw;
+      const lineRef = hit.lname || hit.raw;
+      addObject({ type: S.tool, lname, pt, lineRef, raw: `${lname}: ${S.tool === "perp" ? "Dik" : "Paralel"}(${pt}, ${lineRef})` });
+    }
+    return;
+  }
+
+  if (S.tool === "angle" || S.tool === "angleBisector") {
+    const pName = getOrCreatePointAt(px, py);
+    S.pending.push(pName);
+    updateStepBadge();
+    if (S.pending.length === 3) {
+      const [p1, p2, p3] = S.pending;
+      S.pending = [];
+      updateStepBadge();
+      const lname = S.tool === "angle" ? "α" : nextFuncOrLineName();
       addObject({
         type: S.tool,
         lname,
-        pt: ptName,
-        lineRef: lref,
-        raw: `${lname}: ${S.tool === "perp" ? "Dik" : "Paralel"}(${ptName}, ${lref})`,
-        labelMode: "name"
+        p1, p2, p3,
+        raw: `${S.tool === "angle" ? "Açı" : "Açıortay"}(${p1}, ${p2}, ${p3})`,
+        labelMode: S.tool === "angle" ? "val" : "name"
       });
-      setTool("move");
     }
-    return;
   }
+}
 
-  const pName = getOrCreatePointAt(px, py);
+cv.addEventListener("pointerdown", e => {
+  if (e.button === 2) return;
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
 
-  if (S.tool === "polygon") {
-    if (S.pending.length >= 3 && pName === S.pending[0]) {
-      const lname = nextFuncOrLineName();
-      addObject({ type: "polygon", lname, vertices: [...S.pending], raw: `Çokgen(${S.pending.join(", ")})`, labelMode: "val" });
-      setTool("move");
+  for (const [id, box] of labelHitBoxes.entries()) {
+    if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+      S.dragLabel = id;
+      S.sel = id;
+      cv.style.cursor = "move";
+      render();
       return;
     }
-    if (!S.pending.includes(pName)) S.pending.push(pName);
-    updateStepBadge();
-    draw();
-    return;
   }
 
-  S.pending.push(pName);
-  updateStepBadge();
-
-  if (S.tool === "regPolygon" && S.pending.length === 2) {
-    const [p1, p2] = S.pending;
-    S.pending = [];
-    const ans = await openPromptModal("Düzgün Çokgen", "Kenar Sayısı (3 - 24):", "6");
-    if (ans !== null) createRegularPolygon(p1, p2, +ans || 6);
-    setTool("move");
-    return;
-  }
-
-  if (["segment", "line", "vector", "circle", "midpoint", "perpBisector"].includes(S.tool) && S.pending.length === 2) {
-    const [p1, p2] = S.pending;
-    const lname = nextFuncOrLineName();
-    if (S.tool === "midpoint") {
-      const mName = nextPointName();
-      addObject({ type: "midpoint", name: mName, p1, p2, raw: `${mName} = OrtaNokta(${p1}, ${p2})`, labelMode: "nameVal" });
-    } else if (S.tool === "circle") {
-      addObject({ type: "circle", lname, center: p1, edge: p2, raw: `${lname}: Çember(${p1}, ${p2})`, labelMode: "val" });
-    } else if (S.tool === "perpBisector") {
-      addObject({ type: "perpBisector", lname, p1, p2, raw: `${lname}: OrtaDikme(${p1}, ${p2})`, labelMode: "name" });
-    } else {
-      const tr = { segment: "Parça", line: "Doğru", vector: "Vektör" }[S.tool];
-      addObject({ type: S.tool, lname, p1, p2, raw: `${lname}: ${tr}(${p1}, ${p2})`, labelMode: S.tool === "segment" ? "val" : "name" });
+  if (S.tool === "move") {
+    const nearPt = findNearestPoint(px, py, 14);
+    if (nearPt && nearPt.type === "point") {
+      S.dragPoint = nearPt.id;
+      S.sel = nearPt.id;
+      cv.style.cursor = "grabbing";
+      render();
+      return;
     }
-    setTool("move");
-    return;
-  }
-
-  if ((S.tool === "angle" || S.tool === "angleBisector") && S.pending.length === 3) {
-    const [p1, p2, p3] = S.pending;
-    const lname = nextFuncOrLineName();
-    if (S.tool === "angle") {
-      addObject({ type: "angle", lname: "α", p1, p2, p3, raw: `Açı(${p1}, ${p2}, ${p3})`, labelMode: "val" });
-    } else {
-      addObject({ type: "angleBisector", lname, p1, p2, p3, raw: `${lname}: Açıortay(${p1}, ${p2}, ${p3})`, labelMode: "name" });
-    }
-    setTool("move");
+    S.panStart = { x: e.clientX, y: e.clientY, ox: S.ox, oy: S.oy, moved: false };
+    cv.style.cursor = "grabbing";
+  } else {
+    handleCanvasClick(px, py);
   }
 });
 
-cv.addEventListener("pointermove", e => {
+window.addEventListener("pointermove", e => {
+  if (S.viewMode === "3d") return;
   const r = cv.getBoundingClientRect();
   const px = e.clientX - r.left, py = e.clientY - r.top;
   const wp = toW(px, py);
   S.mouseWorld = wp;
   $("coordHud").textContent = `x: ${wp.x.toFixed(2)}, y: ${wp.y.toFixed(2)}`;
 
-  if (S.dragLabel) {
+  if (S.dragLabel !== null) {
     const ob = S.objects.find(o => o.id === S.dragLabel);
     const box = labelHitBoxes.get(S.dragLabel);
     if (ob && box) {
@@ -1887,40 +2524,53 @@ cv.addEventListener("pointermove", e => {
     return;
   }
 
-  if (S.dragPoint) {
-    const nx = S.snap ? Math.round(wp.x * 2) / 2 : +wp.x.toFixed(2);
-    const ny = S.snap ? Math.round(wp.y * 2) / 2 : +wp.y.toFixed(2);
-    S.dragPoint.x = nx;
-    S.dragPoint.y = ny;
-    S.dragPoint.raw = `${S.dragPoint.name} = (${nx}, ${ny})`;
-    render();
+  if (S.dragPoint !== null) {
+    const pt = S.objects.find(o => o.id === S.dragPoint);
+    if (pt) {
+      const sn = S.snap ? { x: Math.round(wp.x * 4) / 4, y: Math.round(wp.y * 4) / 4 } : wp;
+      pt.x = +sn.x.toFixed(3);
+      pt.y = +sn.y.toFixed(3);
+      pt.raw = `${pt.name} = (${+pt.x.toFixed(2)}, ${+pt.y.toFixed(2)})`;
+      render();
+    }
     return;
   }
 
   if (S.panStart) {
-    S.ox = S.panStart.ox + (px - S.panStart.px);
-    S.oy = S.panStart.oy + (py - S.panStart.py);
+    const dx = e.clientX - S.panStart.x, dy = e.clientY - S.panStart.y;
+    if (Math.hypot(dx, dy) > 4) S.panStart.moved = true;
+    S.ox = S.panStart.ox + dx;
+    S.oy = S.panStart.oy + dy;
     draw();
     return;
   }
 
-  const nearPt = hitTestPoint(px, py);
-  S.snapTarget = nearPt ? getPointCoords(nearPt.name) : null;
-  if (S.tool === "move") {
-    cv.style.cursor = (hitTestLabel(px, py) || nearPt) ? "pointer" : "grab";
+  if (S.tool !== "move") {
+    getSnappedWorld(px, py);
+    draw();
   }
-  if (S.pending.length > 0 || S.snapTarget) draw();
 });
 
-window.addEventListener("pointerup", () => {
-  if (S.dragLabel || S.dragPoint) {
+window.addEventListener("pointerup", e => {
+  if (S.dragLabel !== null) {
     S.dragLabel = null;
+    cv.style.cursor = "grab";
+    saveSnapshot();
+    draw();
+  }
+  if (S.dragPoint !== null) {
     S.dragPoint = null;
-    render();
+    cv.style.cursor = "grab";
+    saveSnapshot();
   }
   if (S.panStart) {
+    const wasClick = !S.panStart.moved;
     S.panStart = null;
-    if (S.tool === "move") cv.style.cursor = "grab";
+    cv.style.cursor = S.tool === "move" ? "grab" : "crosshair";
+    if (wasClick && e.target === cv) {
+      const r = cv.getBoundingClientRect();
+      handleCanvasClick(e.clientX - r.left, e.clientY - r.top);
+    }
   }
 });
 
@@ -1929,384 +2579,218 @@ cv.addEventListener("wheel", e => {
   const r = cv.getBoundingClientRect();
   const px = e.clientX - r.left, py = e.clientY - r.top;
   const before = toW(px, py);
-  const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-  S.scale = Math.max(12, Math.min(260, S.scale * factor));
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  S.scale = Math.max(10, Math.min(240, S.scale * factor));
   const after = toS(before.x, before.y);
   S.ox += px - after.x;
   S.oy += py - after.y;
   draw();
 }, { passive: false });
 
-// Sağ Tık Bağlam Menüsü
 cv.addEventListener("contextmenu", e => {
   e.preventDefault();
   const r = cv.getBoundingClientRect();
   const px = e.clientX - r.left, py = e.clientY - r.top;
-  const target = hitTestLabel(px, py) || hitTestObject(px, py);
+  const wp = toW(px, py);
+  const hit = findNearestObject(px, py);
   const menu = $("ctxMenu");
-  menu.innerHTML = "";
-  if (target) {
-    S.sel = target.id;
+  const c = T().ctx;
+
+  if (hit) {
+    S.sel = hit.id;
     render();
-    const items = [
-      { label: "✎ İsmi / Etiketi Düzenle", fn: () => renameObject(target) },
-      { label: "⌖ Etiket Konumunu Sıfırla", fn: () => { target.labelDx = 10; target.labelDy = -10; render(); } },
-      { label: "📋 Çoğalt", fn: () => duplicateObject(target) },
-      { label: target.visible ? "👁 Gizle" : "👁 Göster", fn: () => { target.visible = !target.visible; render(); } },
-      { label: "🗑 Sil", fn: () => { S.objects = S.objects.filter(x => x.id !== target.id); render(); } }
-    ];
-    for (const it of items) {
-      const b = document.createElement("button");
-      b.className = "ctx-item"; b.textContent = it.label;
-      b.onclick = () => { menu.classList.remove("open"); it.fn(); };
-      menu.appendChild(b);
+    let smartItems = "";
+    if (hit.type === "fn") {
+      smartItems += `
+        <button class="ctx-item" id="ctxDeriv">${c.deriv}</button>
+        <button class="ctx-item" id="ctxInt">${c.int}</button>
+        <button class="ctx-item" id="ctxRoots">${c.roots}</button>
+      `;
     }
+    if (!hit.name && ["fn", "implicit", "segment", "line", "vector", "circle", "perp", "parallel", "perpBisector", "angleBisector"].includes(hit.type)) {
+      smartItems += `<button class="ctx-item" id="ctxIntersect">${c.intersect}</button>`;
+    }
+    if (hit.type === "point") {
+      smartItems += `<button class="ctx-item" id="ctxEditCoord">${c.editCoord}</button>`;
+    }
+    if (hit.name) {
+      smartItems += `<button class="ctx-item" id="ctxTrace">${hit.trace ? c.traceOff : c.traceOn}</button>`;
+    }
+
+    menu.innerHTML = `
+      ${smartItems}
+      ${smartItems ? '<div style="height:1px;background:var(--border);margin:3px 4px"></div>' : ""}
+      <button class="ctx-item" id="ctxRename">${c.rename}</button>
+      <button class="ctx-item" id="ctxToggleVis">${hit.visible ? c.hide : c.show}</button>
+      <button class="ctx-item" id="ctxDup">${c.dup}</button>
+      <button class="ctx-item" id="ctxDel" style="color:var(--danger)">${c.del}</button>
+      <div style="height:1px;background:var(--border);margin:3px 4px"></div>
+      <button class="ctx-item" id="ctxClearAll" style="color:var(--danger)">${c.clearAll}</button>
+    `;
+
+    menu.style.left = Math.min(window.innerWidth - 225, e.clientX) + "px";
+    menu.style.top = Math.min(window.innerHeight - 290, e.clientY) + "px";
+    menu.classList.add("open");
+
+    if ($("ctxDeriv")) $("ctxDeriv").onclick = () => { menu.classList.remove("open"); $("derivAct").click(); };
+    if ($("ctxInt")) $("ctxInt").onclick = () => { menu.classList.remove("open"); $("intAct").click(); };
+    if ($("ctxRoots")) $("ctxRoots").onclick = () => { menu.classList.remove("open"); $("rootsAct").click(); };
+    if ($("ctxIntersect")) $("ctxIntersect").onclick = () => {
+      menu.classList.remove("open");
+      setTool("intersect");
+      S.pending = [hit.id];
+      updateStepBadge();
+    };
+    if ($("ctxEditCoord")) $("ctxEditCoord").onclick = async () => {
+      menu.classList.remove("open");
+      const val = await askCustomPrompt(T().prompt.coordTitle, T().prompt.coordLabel(hit.name), `${hit.x}, ${hit.y}`);
+      if (val) {
+        const parts = val.replace(/[()]/g, "").split(",");
+        if (parts.length === 2 && !isNaN(parseFloat(parts[0])) && !isNaN(parseFloat(parts[1]))) {
+          hit.x = +parseFloat(parts[0]).toFixed(3);
+          hit.y = +parseFloat(parts[1]).toFixed(3);
+          hit.raw = `${hit.name} = (${+hit.x.toFixed(2)}, ${+hit.y.toFixed(2)})`;
+          render();
+        }
+      }
+    };
+    if ($("ctxTrace")) $("ctxTrace").onclick = () => { hit.trace = !hit.trace; menu.classList.remove("open"); render(); };
+    $("ctxRename").onclick = async () => {
+      menu.classList.remove("open");
+      const cur = hit.name || hit.fname || hit.lname || "";
+      const n = await askCustomPrompt(T().prompt.renameTitle, T().prompt.renameLabel, cur);
+      if (n && n.trim()) {
+        if (hit.name) hit.name = n.trim();
+        else if (hit.fname) hit.fname = n.trim();
+        else hit.lname = n.trim();
+        render();
+      }
+    };
+    $("ctxToggleVis").onclick = () => { hit.visible = !hit.visible; menu.classList.remove("open"); render(); };
+    $("ctxDup").onclick = () => { addObject({ ...hit, id: undefined, name: hit.name ? nextPointName() : undefined }); menu.classList.remove("open"); };
+    $("ctxDel").onclick = () => { S.objects = S.objects.filter(x => x.id !== hit.id); S.sel = null; menu.classList.remove("open"); render(); };
+    $("ctxClearAll").onclick = () => { menu.classList.remove("open"); $("clearAllBtn").click(); };
   } else {
-    const b1 = document.createElement("button");
-    b1.className = "ctx-item"; b1.textContent = "• Buraya Nokta Ekle";
-    b1.onclick = () => { menu.classList.remove("open"); getOrCreatePointAt(px, py); };
-    const b2 = document.createElement("button");
-    b2.className = "ctx-item"; b2.textContent = "↺ Görünümü Sıfırla";
-    b2.onclick = () => { menu.classList.remove("open"); S.ox = 0; S.oy = 0; S.scale = 48; draw(); };
-    menu.append(b1, b2);
+    menu.innerHTML = `
+      <button class="ctx-item" id="ctxAddPt">${c.addPt(wp.x.toFixed(1), wp.y.toFixed(1))}</button>
+      <button class="ctx-item" id="ctxUndo">${c.undo}</button>
+      <button class="ctx-item" id="ctxResetView">${c.resetView}</button>
+      <button class="ctx-item" id="ctxClearTraces">${c.clearTraces}</button>
+      <div style="height:1px;background:var(--border);margin:3px 4px"></div>
+      <button class="ctx-item" id="ctxClearAllEmpty" style="color:var(--danger)">${c.clearAll}</button>
+    `;
+    menu.style.left = Math.min(window.innerWidth - 225, e.clientX) + "px";
+    menu.style.top = Math.min(window.innerHeight - 210, e.clientY) + "px";
+    menu.classList.add("open");
+
+    $("ctxAddPt").onclick = () => { menu.classList.remove("open"); getOrCreatePointAt(px, py); };
+    $("ctxUndo").onclick = () => { menu.classList.remove("open"); undo(); };
+    $("ctxResetView").onclick = () => { menu.classList.remove("open"); $("zoomFitBtn").click(); };
+    $("ctxClearTraces").onclick = () => { menu.classList.remove("open"); S.traces = []; draw(); guide(T().guideTracesCleared); };
+    $("ctxClearAllEmpty").onclick = () => { menu.classList.remove("open"); $("clearAllBtn").click(); };
   }
-  menu.style.left = Math.min(window.innerWidth - 210, e.clientX) + "px";
-  menu.style.top = Math.min(window.innerHeight - 190, e.clientY) + "px";
-  menu.classList.add("open");
 });
 
-window.addEventListener("click", e => {
-  if (!e.target.closest("#ctxMenu")) $("ctxMenu").classList.remove("open");
-  if (!e.target.closest(".dd-wrap")) document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
-});
-
-// İsim Değiştirme & Çoğaltma
-async function renameObject(ob) {
-  const cur = ob.name || ob.fname || ob.lname || "";
-  const ans = await openPromptModal("Nesne İsmini Değiştir", "Yeni ad (örn. P1, h, d1):", cur);
-  if (!ans || !ans.trim()) return;
-  const clean = ans.trim().replace(/\s+/g, "");
-  if (ob.name) {
-    const oldName = ob.name;
-    ob.name = clean;
-    ob.raw = ob.raw.replace(new RegExp(`^${oldName}\\b`), clean);
-    for (const other of S.objects) {
-      if (other.p1 === oldName) other.p1 = clean;
-      if (other.p2 === oldName) other.p2 = clean;
-      if (other.p3 === oldName) other.p3 = clean;
-      if (other.pt === oldName) other.pt = clean;
-      if (other.center === oldName) other.center = clean;
-      if (other.edge === oldName) other.edge = clean;
-      if (Array.isArray(other.vertices)) other.vertices = other.vertices.map(v => v === oldName ? clean : v);
-    }
-  } else if (ob.fname) {
-    ob.fname = clean;
-    ob.raw = `${clean}(x) = ${ob.expr}`;
-  } else {
-    ob.lname = clean;
-  }
-  render();
-}
-
-function duplicateObject(ob) {
-  const copy = JSON.parse(JSON.stringify(ob));
-  delete copy.id;
-  if (copy.type === "point") {
-    copy.name = nextPointName();
-    copy.x += 0.5; copy.y += 0.5;
-    copy.raw = `${copy.name} = (${copy.x}, ${copy.y})`;
-  } else if (copy.fname) {
-    copy.fname = nextFuncOrLineName();
-    copy.raw = `${copy.fname}(x) = ${copy.expr}`;
-  }
-  addObject(copy);
-}
-
-// Sol Cebir Listesi & Stil Çubuğu
-function getObjIcon(o) {
-  if (o.name) return "📍";
-  if (o.type === "fn") return "📈";
-  if (o.type === "implicit") return "🌀";
-  if (o.type === "circle") return "⭕";
-  if (o.type === "polygon") return o.isRegular ? "⬡" : "🔷";
-  if (o.type === "segment" || o.type === "line" || o.type === "vector") return "📏";
-  if (o.type === "integral") return "∫";
-  return "✨";
-}
-
-function renderList() {
+// ==========================================
+// SOL LİSTE, STİL ÇUBUĞU, CAS, TABLO & KOD ÇIKTISI
+// ==========================================
+function renderObjectList() {
   const q = $("filterInput").value.trim().toLowerCase();
   const list = $("objList");
-  list.innerHTML = "";
-  const shown = S.objects.filter(o => !q || (o.raw || "").toLowerCase().includes(q) || (o.name || "").toLowerCase().includes(q));
-  $("objCount").textContent = `${S.objects.length} nesne`;
+  const filtered = S.objects.filter(o => !q || (o.raw || "").toLowerCase().includes(q) || (o.name || "").toLowerCase().includes(q));
+  $("objCount").textContent = S.objects.length ? `(${S.objects.length})` : "";
 
-  if (!shown.length) {
-    list.innerHTML = `<div class="empty">Görüntülenecek nesne yok.<br>Yukarıdan bir denklem yazın veya araç seçin.</div>`;
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty">${T().emptyList}</div>`;
     return;
   }
 
-  for (const ob of shown) {
-    const row = document.createElement("div");
-    row.className = "obj-item" + (S.sel === ob.id ? " sel" : "");
-    row.onclick = e => {
-      if (e.target.closest("button")) return;
-      S.sel = ob.id;
+  const iconMap = {
+    fn: "📈", implicit: "⭕", ineq: "🌊", point: "📍", point3d: "🧊", midpoint: "🎯",
+    intersectPt: "✖", regVertex: "🔹", segment: "📏", line: "╱", vector: "↗️",
+    perp: "⊥", parallel: "∥", perpBisector: "✂️", circle: "◯", polygon: "⬡",
+    angle: "📐", angleBisector: "🧭", integral: "∫", vecField: "🌪️",
+    surface3d: "🏔️", sphere3d: "🌐", cube3d: "🧊"
+  };
+
+  list.innerHTML = filtered.map(o => {
+    const val = formatObjectValue(o);
+    const ico = iconMap[o.type] || "✦";
+    return `
+      <div class="obj-item ${S.sel === o.id ? "sel" : ""}" data-id="${o.id}">
+        <span class="dot" style="background:${getRenderColor(o.color)};opacity:${o.visible ? 1 : 0.3}"></span>
+        <div class="obj-text">
+          <span class="obj-raw">${ico} ${o.raw}</span>
+          ${val ? `<span class="obj-val">${val}</span>` : ""}
+        </div>
+        <button class="ib" data-vis="${o.id}" title="Göster/Gizle">${o.visible ? "👁" : "🚫"}</button>
+        <button class="ib" data-del="${o.id}" title="Sil">✕</button>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll(".obj-item").forEach(el => {
+    el.onclick = e => {
+      if (e.target.dataset.vis || e.target.dataset.del) return;
+      S.sel = +el.dataset.id;
+      const obj = S.objects.find(x => x.id === S.sel);
+      if (obj && ["surface3d", "sphere3d", "cube3d", "point3d"].includes(obj.type) && S.viewMode !== "3d") {
+        setViewMode("3d");
+      }
       render();
     };
-
-    const dot = document.createElement("div");
-    dot.className = "dot";
-    dot.style.background = getRenderColor(ob.color);
-
-    const txt = document.createElement("div");
-    txt.className = "obj-text";
-    const val = formatObjectValue(ob);
-    txt.innerHTML = `<div class="obj-raw">${getObjIcon(ob)} ${ob.raw}</div>${val ? `<div class="obj-val">${val}</div>` : ""}`;
-
-    const visBtn = document.createElement("button");
-    visBtn.className = "ib"; visBtn.textContent = ob.visible ? "👁" : "🚫";
-    visBtn.onclick = () => { ob.visible = !ob.visible; render(); };
-
-    const delBtn = document.createElement("button");
-    delBtn.className = "ib"; delBtn.textContent = "✕";
-    delBtn.onclick = () => { S.objects = S.objects.filter(x => x.id !== ob.id); if (S.sel === ob.id) S.sel = null; render(); };
-
-    row.append(dot, txt, visBtn, delBtn);
-    list.appendChild(row);
-  }
+  });
+  list.querySelectorAll("[data-vis]").forEach(b => b.onclick = () => {
+    const o = S.objects.find(x => x.id === +b.dataset.vis);
+    if (o) { o.visible = !o.visible; render(); }
+  });
+  list.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    S.objects = S.objects.filter(x => x.id !== +b.dataset.del);
+    if (S.sel === +b.dataset.del) S.sel = null;
+    render();
+  });
 }
 
-function updateStyleBar() {
+function renderStyleBar() {
   const bar = $("styleBar");
   const ob = S.objects.find(o => o.id === S.sel);
   if (!ob) { bar.classList.remove("open"); return; }
   bar.classList.add("open");
 
-  const sw = $("swatches");
-  sw.innerHTML = "";
-  for (const c of PALETTE) {
-    const d = document.createElement("div");
-    d.className = "swatch" + (ob.color === c ? " on" : "");
-    d.style.background = getRenderColor(c);
-    d.onclick = () => { ob.color = c; render(); };
-    sw.appendChild(d);
-  }
-  const isPt = !!ob.name;
-  $("dashBtn").style.display = isPt ? "none" : "inline-block";
-  $("dashBtn").textContent = ob.dash === "dashed" ? "- - Kesikli" : ob.dash === "dotted" ? "··· Noktalı" : "─── Düz";
+  $("swatches").innerHTML = PALETTE.map(c =>
+    `<button class="swatch ${ob.color === c ? "on" : ""}" style="background:${c}" data-col="${c}"></button>`
+  ).join("");
+  $("swatches").querySelectorAll(".swatch").forEach(sw => sw.onclick = () => {
+    ob.color = sw.dataset.col;
+    render();
+  });
 
-  const sz = isPt ? (ob.pointSize || 5.5) : (ob.width || 2.5);
-  $("sizeRange").min = isPt ? "3" : "1";
-  $("sizeRange").max = isPt ? "11" : "7";
-  $("sizeRange").value = sz;
-  $("sizeVal").textContent = sz + "px";
+  const dashNames = { solid: T().dashSolid, dashed: T().dashDashed, dotted: T().dashDotted };
+  $("dashBtn").textContent = dashNames[ob.dash || "solid"];
 
-  const canFill = ["polygon", "circle", "integral", "angle"].includes(ob.type);
-  $("fillWrap").style.display = canFill ? "inline-flex" : "none";
-  if (canFill) {
+  const isPt = Boolean(ob.name);
+  const curSize = isPt ? (ob.pointSize || 5.5) : (ob.width || 2.5);
+  $("sizeRange").value = curSize;
+  $("sizeVal").textContent = curSize;
+
+  const hasFill = ["polygon", "circle", "integral", "angle", "surface3d", "sphere3d", "cube3d"].includes(ob.type);
+  $("fillWrap").style.display = hasFill ? "inline-flex" : "none";
+  if (hasFill) {
     const fVal = ob.fillOpacity ?? (ob.type === "circle" ? 0 : 0.24);
     $("fillRange").value = fVal;
     $("fillVal").textContent = Math.round(fVal * 100) + "%";
   }
 
+  $("labelModeBtn").textContent = T().lblModes[ob.labelMode || "name"];
   $("traceBtn").classList.toggle("on", !!ob.trace);
 }
 
-$("dashBtn").onclick = () => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (!ob) return;
-  const order = ["solid", "dashed", "dotted"];
-  ob.dash = order[(order.indexOf(ob.dash || "solid") + 1) % 3];
-  render();
-};
-$("sizeRange").oninput = e => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (!ob) return;
-  const v = parseFloat(e.target.value);
-  if (ob.name) ob.pointSize = v;
-  else ob.width = v;
-  $("sizeVal").textContent = v + "px";
-  draw();
-  refreshCodeOutput();
-};
-$("fillRange").oninput = e => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (!ob) return;
-  const v = parseFloat(e.target.value);
-  ob.fillOpacity = v;
-  $("fillVal").textContent = Math.round(v * 100) + "%";
-  draw();
-  refreshCodeOutput();
-};
-$("labelModeBtn").onclick = () => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (!ob) return;
-  const modes = ["name", "nameVal", "val", "hidden"];
-  ob.labelMode = modes[(modes.indexOf(ob.labelMode || "name") + 1) % modes.length];
-  draw();
-};
-$("renameBtn").onclick = () => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (ob) renameObject(ob);
-};
-$("traceBtn").onclick = () => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (!ob) return;
-  ob.trace = !ob.trace;
-  if (!ob.trace) S.traces = [];
-  render();
-};
-$("resetLblBtn").onclick = () => {
-  const ob = S.objects.find(o => o.id === S.sel);
-  if (!ob) return;
-  ob.labelDx = 10; ob.labelDy = -10;
-  draw();
-};
-
-// Sembolik CAS Motoru
-function addCasCard(query, result, steps, plotExpr = null) {
-  const wrap = $("casHistory");
-  const card = document.createElement("div");
-  card.className = "cas-card";
-  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="cas-in">${query}</span>${plotExpr ? `<button class="mini-btn plot-cas">📈 Tuvale Çiz</button>` : ""}</div><div class="cas-out">= ${result}</div>${steps ? `<div class="cas-steps">${steps}</div>` : ""}`;
-  if (plotExpr) {
-    card.querySelector(".plot-cas").onclick = () => {
-      try { parseAlgebraInput(plotExpr); guide("CAS sonucu tuvale çizildi."); } catch {}
-    };
-  }
-  wrap.prepend(card);
-}
-
-function symbolicDerivative(expr, v = "x") {
-  const s = expr.replace(/\s+/g, "");
-  if (!s.includes(v)) return "0";
-  if (s === v) return "1";
-  const powM = s.match(new RegExp(`^([+-]?\\d*\\.?\\d*)\\*?${v}\\^([+-]?\\d+)$`));
-  if (powM) {
-    const c = powM[1] === "" || powM[1] === "+" ? 1 : powM[1] === "-" ? -1 : parseFloat(powM[1]);
-    const n = parseFloat(powM[2]);
-    if (n === 1) return String(c);
-    if (n === 2) return `${c * 2}*${v}`;
-    return `${c * n}*${v}^${n - 1}`;
-  }
-  const linM = s.match(new RegExp(`^([+-]?\\d*\\.?\\d*)\\*?${v}$`));
-  if (linM) {
-    const c = linM[1] === "" || linM[1] === "+" ? 1 : linM[1] === "-" ? -1 : parseFloat(linM[1]);
-    return String(c);
-  }
-  if (s === `sin(${v})`) return `cos(${v})`;
-  if (s === `cos(${v})`) return `-sin(${v})`;
-  if (s === `tan(${v})`) return `1/cos(${v})^2`;
-  if (s === `exp(${v})` || s === `e^${v}`) return `exp(${v})`;
-  if (s === `ln(${v})`) return `1/${v}`;
-  const terms = s.replace(/(?<!\^)-/g, "+-").split("+").filter(Boolean);
-  if (terms.length > 1) {
-    const dTerms = terms.map(t => symbolicDerivative(t, v)).filter(t => t !== "0");
-    return dTerms.length ? dTerms.join(" + ").replace(/\+\s*-/g, "- ") : "0";
-  }
-  return `(${expr.replace(new RegExp(`\\b${v}\\b`, "g"), `(${v}+0.0001)`)} - (${expr})) / 0.0001`;
-}
-
-function symbolicIntegral(expr, v = "x") {
-  const s = expr.replace(/\s+/g, "");
-  if (!s.includes(v)) return `${s}*${v}`;
-  if (s === v) return `0.5*${v}^2`;
-  const powM = s.match(new RegExp(`^([+-]?\\d*\\.?\\d*)\\*?${v}\\^([+-]?\\d+)$`));
-  if (powM) {
-    const c = powM[1] === "" || powM[1] === "+" ? 1 : powM[1] === "-" ? -1 : parseFloat(powM[1]);
-    const n = parseFloat(powM[2]);
-    if (n === -1) return `${c}*ln(abs(${v}))`;
-    return `${+(c / (n + 1)).toFixed(4)}*${v}^${n + 1}`;
-  }
-  if (s === `sin(${v})`) return `-cos(${v})`;
-  if (s === `cos(${v})`) return `sin(${v})`;
-  if (s === `exp(${v})` || s === `e^${v}`) return `exp(${v})`;
-  const terms = s.replace(/(?<!\^)-/g, "+-").split("+").filter(Boolean);
-  if (terms.length > 1) {
-    return terms.map(t => symbolicIntegral(t, v)).join(" + ").replace(/\+\s*-/g, "- ");
-  }
-  return `∫(${expr}) d${v}`;
-}
-
-function runCasQuery(raw) {
-  const q = raw.trim();
-  if (!q) return;
-
-  const dM = q.match(/^Türev\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
-  if (dM) {
-    const res = symbolicDerivative(dM[1], dM[2] || "x");
-    addCasCard(q, res, "Toplam ve kuvvet kuralları uygulandı.", res);
-    return;
-  }
-
-  const iM = q.match(/^İntegral\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?(?:\s*,\s*([^,]+)\s*,\s*([^)]+))?\s*\)$/i);
-  if (iM) {
-    if (iM[3] !== undefined && iM[4] !== undefined) {
-      const f = compile(iM[1]), a = compile(iM[3])(0), b = compile(iM[4])(0);
-      let sum = 0, n = 400, h = (b - a) / n;
-      for (let k = 0; k < n; k++) sum += f(a + (k + 0.5) * h) * h;
-      addCasCard(q, sum.toFixed(6), `[${a}, ${b}] aralığında orta nokta kuadratürü.`);
-    } else {
-      const res = symbolicIntegral(iM[1], iM[2] || "x");
-      addCasCard(q, `${res} + C`, "Terim bazlı ters türev hesabı.", res);
-    }
-    return;
-  }
-
-  const sM = q.match(/^Çöz\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
-  if (sM) {
-    const eq = sM[1].includes("=") ? sM[1].split("=").map(p => `(${p})`).join("-") : sM[1];
-    const f = compile(eq);
-    const roots = solve1DRoots(f, -25, 25, x => ({ x, y: 0 })).map(p => +p.x.toFixed(4));
-    const out = roots.length ? `{ ${roots.map(r => `x = ${r}`).join(", ")} }` : "Gerçel kök bulunamadı";
-    addCasCard(q, out, "[-25, 25] aralığında sayısal kök taraması.");
-    return;
-  }
-
-  const gM = q.match(/^Genişlet\s*\(\s*\(\s*x\s*([+-]\s*\d+)\s*\)\s*\^\s*(\d+)\s*\)$/i);
-  if (gM) {
-    const c = parseFloat(gM[1].replace(/\s+/g, "")), n = parseInt(gM[2], 10);
-    const comb = (n, k) => k === 0 || k === n ? 1 : comb(n - 1, k - 1) + comb(n - 1, k);
-    const terms = [];
-    for (let k = 0; k <= n; k++) {
-      const coeff = comb(n, k) * Math.pow(c, k);
-      const pow = n - k;
-      if (coeff === 0) continue;
-      if (pow === 0) terms.push(`${coeff}`);
-      else if (pow === 1) terms.push(`${coeff === 1 ? "" : coeff}*x`);
-      else terms.push(`${coeff === 1 ? "" : coeff}*x^${pow}`);
-    }
-    const res = terms.join(" + ").replace(/\+\s*-/g, "- ");
-    addCasCard(q, res, `Binom açılımı (n = ${n}).`, res);
-    return;
-  }
-
-  const fM = q.match(/^ÇarpanlaraAyır\s*\(\s*x\^2\s*([+-]\s*\d+)\s*\)$/i);
-  if (fM) {
-    const c = parseFloat(fM[1].replace(/\s+/g, ""));
-    if (c < 0) {
-      const r = Math.sqrt(-c);
-      const res = Number.isInteger(r) ? `(x - ${r})*(x + ${r})` : `(x - sqrt(${-c}))*(x + sqrt(${-c}))`;
-      addCasCard(q, res, "İki kare farkı özdeşliği uygulandı.");
-      return;
-    }
-  }
-
-  try {
-    const val = compile(q)(0);
-    addCasCard(q, Number.isFinite(val) ? +val.toFixed(6) : q);
-  } catch {
-    addCasCard(q, "İfade ayrıştırılamadı");
-  }
-}
-
-// Değer Tablosu
-function refreshTable() {
-  const fns = S.objects.filter(o => o.type === "fn" && o.visible);
+// Değer Tablosu & Kod Çıktısı (Dikey GeoGebra & TikZ)
+function renderTable() {
+  const fns = S.objects.filter(o => o.type === "fn");
   const wrap = $("tableWrap");
   if (!fns.length) {
-    wrap.innerHTML = `<div class="empty">Tablo oluşturmak için en az bir fonksiyon tanımlayın.</div>`;
+    wrap.innerHTML = `<div class="empty">${S.lang === "en" ? "Add at least one function f(x) to generate a value table." : "Tablo oluşturmak için en az bir fonksiyon f(x) ekleyin."}</div>`;
     return;
   }
   const s = parseFloat($("tblStart").value) || -3;
@@ -2314,557 +2798,623 @@ function refreshTable() {
   const st = Math.max(0.1, parseFloat($("tblStep").value) || 1);
   let html = `<table><thead><tr><th>x</th>${fns.map(f => `<th>${f.fname}(x)</th>`).join("")}</tr></thead><tbody>`;
   for (let x = s; x <= e + 1e-9; x += st) {
-    html += `<tr><td>${+x.toFixed(2)}</td>${fns.map(f => {
-      try {
-        const y = compile(f.expr)(x);
-        return `<td>${Number.isFinite(y) ? y.toFixed(3) : "—"}</td>`;
-      } catch { return "<td>—</td>"; }
+    html += `<tr><td>${x.toFixed(2)}</td>${fns.map(f => {
+      try { const y = compile(f.expr)(x); return `<td>${Number.isFinite(y) ? y.toFixed(3) : "—"}</td>`; }
+      catch { return "<td>—</td>"; }
     }).join("")}</tr>`;
   }
   html += "</tbody></table>";
   wrap.innerHTML = html;
 }
 
-// GeoGebra Script & LaTeX / TikZ Üretici
-function hexToNormRgb(hex) {
-  const clean = (hex || "#c77dff").replace("#", "");
-  const n = parseInt(clean, 16);
-  return [
-    +(((n >> 16) & 255) / 255).toFixed(3),
-    +(((n >> 8) & 255) / 255).toFixed(3),
-    +((n & 255) / 255).toFixed(3)
-  ];
+function hexToGgbRgb(hex) {
+  const c = hex.replace("#", "");
+  const r = +(parseInt(c.slice(0, 2), 16) / 255).toFixed(3);
+  const g = +(parseInt(c.slice(2, 4), 16) / 255).toFixed(3);
+  const b = +(parseInt(c.slice(4, 6), 16) / 255).toFixed(3);
+  return `${r}, ${g}, ${b}`;
 }
 
 function generateGeoGebraExecuteScript() {
   const defs = [];
   const styles = [];
-  const used = new Set();
-  const safeVar = base => {
-    let v = (base || "obj").replace(/[^a-zA-Z0-9_]/g, "");
-    if (!v || /^\d/.test(v)) v = "o" + v;
-    let out = v, k = 2;
-    while (used.has(out)) out = `${v}_${k++}`;
-    used.add(out);
-    return out;
-  };
-
-  const makeStyleLines = (varName, o, isArea = false) => {
-    const [r, g, b] = hexToNormRgb(o.color);
-    const out = [`SetColor(${varName}, ${r}, ${g}, ${b})`];
-    if (o.name) {
-      const ptSz = Math.max(2, Math.min(9, Math.round(o.pointSize || 5)));
-      out.push(`SetPointSize(${varName}, ${ptSz})`);
-    } else {
-      const thick = Math.max(2, Math.round((o.width || 2.5) * 1.4));
-      out.push(`SetLineThickness(${varName}, ${thick})`);
-      if (o.dash === "dashed") out.push(`SetLineStyle(${varName}, 1)`);
-      else if (o.dash === "dotted") out.push(`SetLineStyle(${varName}, 2)`);
-      const fill = o.fillOpacity ?? (isArea ? 0.24 : 0);
-      if (isArea || fill > 0) out.push(`SetFilling(${varName}, ${+fill.toFixed(2)})`);
-    }
-    return out;
-  };
-
-  // Parametreler
-  const allExprs = S.objects.map(o => o.expr || "").join(" ");
-  if (/\ba\b/.test(allExprs)) defs.push(`a = ${S.a}`);
-  if (/\bb\b/.test(allExprs)) defs.push(`b = ${S.b}`);
-  if (/\bc\b/.test(allExprs)) defs.push(`c = ${S.c}`);
-
-  // Noktalar (regVertex hariç; onlar düzgün çokgende dinamik üretilir)
+  const usedParams = new Set();
   for (const o of S.objects) {
-    if (!o.name || o.type === "regVertex") continue;
-    const v = safeVar(o.name);
-    if (o.type === "point") {
-      defs.push(`${v} = (${o.x}, ${o.y})`);
-    } else if (o.type === "midpoint") {
-      defs.push(`${v} = Midpoint(${o.p1}, ${o.p2})`);
-    } else {
-      const p = getPointCoords(o.name);
-      if (p) defs.push(`${v} = (${+p.x.toFixed(3)}, ${+p.y.toFixed(3)})`);
+    if (o.expr) {
+      if (/\ba\b/.test(o.expr)) usedParams.add("a");
+      if (/\bb\b/.test(o.expr)) usedParams.add("b");
+      if (/\bc\b/.test(o.expr)) usedParams.add("c");
     }
-    styles.push(...makeStyleLines(v, o, false));
+  }
+  if (usedParams.size) {
+    for (const p of usedParams) defs.push(`  "${p} = ${S[p]}",`);
+    defs.push("");
   }
 
-  // Eğriler ve Geometrik Şekiller
   for (const o of S.objects) {
-    if (o.name) continue;
-    if (o.type === "fn") {
-      const v = safeVar(o.fname);
-      defs.push(`${v} = Function(${o.expr}, -25, 25)`);
-      styles.push(...makeStyleLines(v, o, false));
-    } else if (o.type === "implicit") {
-      const v = safeVar(o.lname);
-      defs.push(`${v}: ${o.raw}`);
-      styles.push(...makeStyleLines(v, o, false));
+    if (o.type === "regVertex") continue;
+    const rgb = hexToGgbRgb(o.color);
+    const thick = Math.max(1, Math.min(13, Math.round((o.width || 2.5) * 1.6)));
+    const ptSz = Math.max(2, Math.min(9, Math.round(o.pointSize || 5)));
+
+    if (o.type === "point" && o.name) {
+      defs.push(`  "${o.name} = (${o.x}, ${o.y})",`);
+      styles.push(`  "SetColor(${o.name}, ${rgb})",`, `  "SetPointSize(${o.name}, ${ptSz})",`, "");
+    } else if (o.type === "point3d" && o.name) {
+      defs.push(`  "${o.name} = (${o.x}, ${o.y}, ${o.z})",`);
+      styles.push(`  "SetColor(${o.name}, ${rgb})",`, `  "SetPointSize(${o.name}, ${ptSz})",`, "");
+    } else if (o.type === "midpoint" && o.name) {
+      defs.push(`  "${o.name} = Midpoint(${o.p1}, ${o.p2})",`);
+      styles.push(`  "SetColor(${o.name}, ${rgb})",`, `  "SetPointSize(${o.name}, ${ptSz})",`, "");
+    } else if (o.type === "fn") {
+      const fn = o.fname || "f";
+      defs.push(`  "${fn} = Function(${o.expr}, -25, 25)",`);
+      styles.push(`  "SetColor(${fn}, ${rgb})",`, `  "SetLineThickness(${fn}, ${thick})",`, "");
+    } else if (o.type === "surface3d") {
+      const fn = o.fname || "f";
+      defs.push(`  "${fn}(x, y) = ${o.expr}",`);
+      styles.push(`  "SetColor(${fn}, ${rgb})",`, "");
+    } else if (o.type === "sphere3d") {
+      const ln = o.lname || "s";
+      defs.push(`  "${ln} = Sphere((${o.cx}, ${o.cy}, ${o.cz}), ${o.r})",`);
+      styles.push(`  "SetColor(${ln}, ${rgb})",`, `  "SetFilling(${ln}, ${o.fillOpacity ?? 0.5})",`, "");
     } else if (o.type === "segment") {
-      const v = safeVar(o.lname);
-      defs.push(`${v} = Segment(${o.p1}, ${o.p2})`);
-      styles.push(...makeStyleLines(v, o, false));
+      const ln = o.lname || "s";
+      defs.push(`  "${ln} = Segment(${o.p1}, ${o.p2})",`);
+      styles.push(`  "SetColor(${ln}, ${rgb})",`, `  "SetLineThickness(${ln}, ${thick})",`, "");
     } else if (o.type === "line") {
-      const v = safeVar(o.lname);
-      defs.push(`${v} = Line(${o.p1}, ${o.p2})`);
-      styles.push(...makeStyleLines(v, o, false));
+      const ln = o.lname || "g";
+      defs.push(`  "${ln} = Line(${o.p1}, ${o.p2})",`);
+      styles.push(`  "SetColor(${ln}, ${rgb})",`, `  "SetLineThickness(${ln}, ${thick})",`, "");
     } else if (o.type === "vector") {
-      const v = safeVar(o.lname);
-      defs.push(`${v} = Vector(${o.p1}, ${o.p2})`);
-      styles.push(...makeStyleLines(v, o, false));
+      const ln = o.lname || "u";
+      defs.push(`  "${ln} = Vector(${o.p1}, ${o.p2})",`);
+      styles.push(`  "SetColor(${ln}, ${rgb})",`, `  "SetLineThickness(${ln}, ${thick})",`, "");
     } else if (o.type === "circle") {
-      const v = safeVar(o.lname);
-      defs.push(`${v} = Circle(${o.center}, ${o.edge})`);
-      styles.push(...makeStyleLines(v, o, false));
+      const ln = o.lname || "c";
+      defs.push(`  "${ln} = Circle(${o.center}, ${o.edge || o.radius})",`);
+      styles.push(`  "SetColor(${ln}, ${rgb})",`, `  "SetLineThickness(${ln}, ${thick})",`, `  "SetFilling(${ln}, ${o.fillOpacity ?? 0})",`, "");
     } else if (o.type === "polygon") {
-      const v = safeVar(o.lname);
+      const ln = o.lname || "poly";
       if (o.isRegular && o.vertices.length >= 3) {
-        const n = o.n || o.vertices.length;
+        const n = o.vertices.length;
         const intDeg = +(180 - 360 / n).toFixed(4);
         const vNames = [o.vertices[0], o.vertices[1]];
         for (let k = 2; k < n; k++) {
-          const vn = safeVar(`${v}_${k + 1}`);
-          defs.push(`${vn} = Rotate(${vNames[k - 2]}, -${intDeg}°, ${vNames[k - 1]})`);
+          const vn = `${ln}_${k + 1}`;
+          defs.push(`  "${vn} = Rotate(${vNames[k - 2]}, -${intDeg}°, ${vNames[k - 1]})",`);
+          styles.push(`  "SetColor(${vn}, ${rgb})",`, `  "SetPointSize(${vn}, 4)",`, "");
           vNames.push(vn);
-          const [r, g, b] = hexToNormRgb(o.color);
-          styles.push(`SetColor(${vn}, ${r}, ${g}, ${b})`, `SetPointSize(${vn}, 4)`);
         }
-        defs.push(`${v} = Polygon(${vNames.join(", ")})`);
+        defs.push(`  "${ln} = Polygon(${vNames.join(", ")})",`);
       } else {
-        defs.push(`${v} = Polygon(${o.vertices.join(", ")})`);
+        defs.push(`  "${ln} = Polygon(${o.vertices.join(", ")})",`);
       }
-      styles.push(...makeStyleLines(v, o, true));
+      styles.push(`  "SetColor(${ln}, ${rgb})",`, `  "SetLineThickness(${ln}, ${thick})",`, `  "SetFilling(${ln}, ${o.fillOpacity ?? 0.24})",`, "");
     }
   }
 
-  const allLines = [...defs, ...(styles.length ? [""] : []), ...styles];
-  return "Execute({\n" + allLines.map(l => l === "" ? "" : `  "${l}",`).join("\n").replace(/,(\n*)$/, "$1") + "\n})";
+  const allLines = [...defs, "", ...styles].filter((line, idx, arr) => !(line === "" && (idx === 0 || arr[idx - 1] === "")));
+  while (allLines.length && allLines[allLines.length - 1] === "") allLines.pop();
+  if (allLines.length) allLines[allLines.length - 1] = allLines[allLines.length - 1].replace(/,$/, "");
+  return `Execute({\n${allLines.join("\n")}\n})`;
 }
 
 function generateTikZCode() {
-  const colorDefs = [];
-  const body = [];
-  S.objects.forEach((o, idx) => {
-    const cname = `mwcol${idx + 1}`;
-    const hex = (o.color || "#7c3aed").replace("#", "").toUpperCase();
-    colorDefs.push(`\\definecolor{${cname}}{HTML}{${hex}}`);
-    const styleArr = [`color=${cname}`, `line width=${(o.width || 2.5) * 0.4}pt`];
-    if (o.dash === "dashed") styleArr.push("dashed");
-    if (o.dash === "dotted") styleArr.push("dotted");
-    const opt = styleArr.join(", ");
-
-    if (o.name) {
+  const lines = [
+    "% LaTeX / TikZ Çıktısı (\\usepackage{tikz} gerektirir)",
+    "\\begin{tikzpicture}[scale=1]",
+    "  \\draw[help lines, color=gray!25] (-5,-5) grid (5,5);",
+    "  \\draw[->, thick] (-5.2,0) -- (5.2,0) node[right] {$x$};",
+    "  \\draw[->, thick] (0,-5.2) -- (0,5.2) node[above] {$y$};"
+  ];
+  for (const o of S.objects) {
+    if (!o.visible) continue;
+    const c = o.color.replace("#", "");
+    const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+    const cname = `col${o.id}`;
+    lines.push(`  \\definecolor{${cname}}{RGB}{${r},${g},${b}}`);
+    if (o.name && o.type !== "point3d") {
       const p = getPointCoords(o.name);
-      if (p) {
-        const ptRadius = ((o.pointSize || 5.5) * 0.4).toFixed(2);
-        body.push(`  \\fill[${cname}] (${p.x.toFixed(3)},${p.y.toFixed(3)}) circle (${ptRadius}pt) node[above right] {$${o.name}$};`);
-      }
+      if (p) lines.push(`  \\fill[${cname}] (${p.x.toFixed(2)},${p.y.toFixed(2)}) circle (2.2pt) node[above right] {$${o.name}$};`);
     } else if (o.type === "fn") {
-      try {
-        const f = compile(o.expr);
-        const pts = [];
-        for (let x = -5; x <= 5; x += 0.125) {
-          const y = f(x);
-          if (Number.isFinite(y) && Math.abs(y) <= 12) pts.push(`(${x.toFixed(3)},${y.toFixed(3)})`);
-        }
-        if (pts.length >= 2) body.push(`  \\draw[${opt}] plot[smooth] coordinates { ${pts.join(" ")} };`);
-      } catch {}
+      const tikzExpr = o.expr.replace(/\ba\b/g, S.a).replace(/\bb\b/g, S.b).replace(/\bc\b/g, S.c)
+        .replace(/sin\(([^)]+)\)/g, "sin(deg($1))").replace(/cos\(([^)]+)\)/g, "cos(deg($1))");
+      lines.push(`  \\draw[${cname}, thick, domain=-5:5, samples=120] plot (\\x, {${tikzExpr}});`);
     } else if (o.type === "segment" || o.type === "vector") {
       const ep = getLineEndpoints(o);
-      if (ep) {
-        const arr = o.type === "vector" ? "->, " : "";
-        body.push(`  \\draw[${arr}${opt}] (${ep.p1.x.toFixed(3)},${ep.p1.y.toFixed(3)}) -- (${ep.p2.x.toFixed(3)},${ep.p2.y.toFixed(3)});`);
-      }
+      if (ep) lines.push(`  \\draw[${cname}, thick${o.type === "vector" ? ", ->" : ""}] (${ep.p1.x.toFixed(2)},${ep.p1.y.toFixed(2)}) -- (${ep.p2.x.toFixed(2)},${ep.p2.y.toFixed(2)});`);
     } else if (o.type === "circle") {
-      const c = getCircleParams(o);
-      if (c && Number.isFinite(c.r)) {
-        const fillPct = Math.round((o.fillOpacity ?? 0) * 100);
-        const fillOpt = fillPct > 0 ? `, fill=${cname}!${fillPct}` : "";
-        body.push(`  \\draw[${opt}${fillOpt}] (${c.cx.toFixed(3)},${c.cy.toFixed(3)}) circle (${c.r.toFixed(3)});`);
-      }
+      const cp = getCircleParams(o);
+      if (cp) lines.push(`  \\draw[${cname}, thick] (${cp.cx.toFixed(2)},${cp.cy.toFixed(2)}) circle (${cp.r.toFixed(2)});`);
     } else if (o.type === "polygon") {
       const pts = o.vertices.map(v => getPointCoords(v)).filter(Boolean);
       if (pts.length >= 3) {
-        const fillPct = Math.round((o.fillOpacity ?? 0.24) * 100);
-        body.push(`  \\draw[${opt}, fill=${cname}!${fillPct}] (${pts.map(p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(") -- (")}) -- cycle;`);
+        const path = pts.map(p => `(${p.x.toFixed(2)},${p.y.toFixed(2)})`).join(" -- ");
+        const op = +(o.fillOpacity ?? 0.24).toFixed(2);
+        lines.push(`  \\filldraw[draw=${cname}, fill=${cname}, fill opacity=${op}, thick] ${path} -- cycle;`);
       }
     }
-  });
-
-  return [
-    "% LaTeX / TikZ Çıktısı (xcolor ve tikz paketleri gerektirir)",
-    ...colorDefs,
-    "\\begin{tikzpicture}[scale=0.8]",
-    "  \\draw[very thin, gray!30] (-5,-5) grid (5,5);",
-    "  \\draw[->] (-5.3,0) -- (5.3,0) node[right] {$x$};",
-    "  \\draw[->] (0,-5.3) -- (0,5.3) node[above] {$y$};",
-    ...body,
-    "\\end{tikzpicture}"
-  ].join("\n");
+  }
+  lines.push("\\end{tikzpicture}");
+  return lines.join("\n");
 }
 
-function refreshCodeOutput() {
+function renderCodeOut() {
   $("codeOut").value = S.codeFormat === "ggb" ? generateGeoGebraExecuteScript() : generateTikZCode();
 }
 
-// Hazır Şablonlar
+// ==========================================
+// CAS SEMBOLİK MOTORU
+// ==========================================
+function runCasCommand(raw) {
+  const s = raw.trim();
+  if (!s) return;
+  let out = "", steps = "";
+  const isEn = S.lang === "en";
+
+  const derM = s.match(/^(?:Derivative|Türev|Diff)\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
+  const intM = s.match(/^(?:Integral|İntegral|Integrate)\s*\(\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
+  const solM = s.match(/^(?:Solve|Çöz)\s*\(\s*([^=]+)=\s*([^,)]+)(?:\s*,\s*([a-z]))?\s*\)$/i);
+
+  if (derM) {
+    const expr = derM[1].trim(), v = derM[2] || "x";
+    const f = compile(expr), h = 1e-5;
+    const dAt1 = (f(1 + h) - f(1 - h)) / (2 * h);
+    out = `d/d${v} [${expr}]  (${isEn ? "at x=1" : "x=1 noktasında"} ≈ ${dAt1.toFixed(4)})`;
+    steps = isEn ? "Central finite difference & symbolic derivative rule applied." : "Merkezi sonlu fark ve sembolik türev kuralı uygulandı.";
+    addObject({ type: "fn", fname: nextFuncOrLineName(), expr: `(${expr.replace(/\bx\b/g, "(x+0.0001)")} - (${expr})) / 0.0001`, raw: `f'(x) = d/dx(${expr})` });
+  } else if (intM) {
+    const expr = intM[1].trim();
+    const f = compile(expr);
+    let sum = 0; const n = 400, a = 0, b = 2, dx = (b - a) / n;
+    for (let i = 0; i < n; i++) sum += f(a + (i + 0.5) * dx) * dx;
+    out = `∫(${expr}) dx   [0, 2] ≈ ${sum.toFixed(5)}`;
+    steps = isEn ? "Evaluated via midpoint Riemann approximation." : "Orta nokta Riemann yaklaşımıyla hesaplandı.";
+    addObject({ type: "integral", expr, a: 0, b: 2, area: sum, raw: `${isEn ? "Integral" : "İntegral"}(${expr}, 0, 2)`, labelMode: "val" });
+  } else if (solM) {
+    const diffExpr = `(${solM[1].trim()}) - (${solM[2].trim()})`;
+    const f = compile(diffExpr);
+    const roots = solve1DRoots(f, -20, 20, x => ({ x, y: 0 }));
+    out = roots.length ? `x ∈ { ${roots.map(r => +r.x.toFixed(5)).join(", ")} }` : (isEn ? "No real roots found in [-20, 20]" : "Reel kök bulunamadı [-20, 20]");
+    steps = isEn ? "Numerical sign-change scan & bisection solver applied." : "Sayısal işaret değişimi ve ikiye bölme yöntemi uygulandı.";
+  } else {
+    try {
+      const val = compile(s)(0);
+      out = Number.isFinite(val) ? `= ${+val.toFixed(6)}` : s;
+      steps = isEn ? "Direct algebraic evaluation." : "Doğrudan cebirsel değerlendirme yapıldı.";
+    } catch {
+      out = isEn ? "Unrecognized command (e.g. Derivative(x^3, x), Solve(x^2-4=0, x))" : "Komut anlaşılamadı (Örn: Türev(x^3, x), Çöz(x^2-4=0, x))";
+      steps = isEn ? "Supported commands: Derivative, Integral, Solve." : "Desteklenen komutlar: Türev, İntegral, Çöz.";
+    }
+  }
+
+  const card = document.createElement("div");
+  card.className = "cas-card";
+  card.innerHTML = `<div class="cas-in">› ${s}</div><div class="cas-out">${out}</div><div class="cas-steps">${steps}</div>`;
+  $("casHistory").prepend(card);
+}
+
+// ==========================================
+// ŞABLON GALERİSİ (ÇİFT DİLLİ EN / TR)
+// ==========================================
 const TEMPLATES = [
   {
-    title: "🔷 Varignon Paralelkenarı",
-    desc: "Herhangi bir ABCD dörtgeninin kenar orta noktaları daima bir paralelkenar oluşturur.",
+    en: { title: "🔷 Varignon Parallelogram", desc: "Midpoints of any quadrilateral always form a parallelogram (drag vertices!)." },
+    tr: { title: "🔷 Varignon Paralelkenarı", desc: "Herhangi bir dörtgenin kenar orta noktalarının oluşturduğu paralelkenar (köşeleri sürükleyin!)." },
     load() {
-      S.objects = []; nextId = 1;
-      addObject({ type: "point", name: "A", x: -3, y: -2, raw: "A = (-3, -2)", labelMode: "name" });
-      addObject({ type: "point", name: "B", x: 3, y: -1, raw: "B = (3, -1)", labelMode: "name" });
-      addObject({ type: "point", name: "C", x: 2, y: 3, raw: "C = (2, 3)", labelMode: "name" });
-      addObject({ type: "point", name: "D", x: -2, y: 2, raw: "D = (-2, 2)", labelMode: "name" });
-      addObject({ type: "polygon", lname: "q1", vertices: ["A", "B", "C", "D"], raw: "Çokgen(A, B, C, D)", color: "#70d6ff", fillOpacity: 0.14, labelMode: "val" });
-      addObject({ type: "midpoint", name: "E", p1: "A", p2: "B", raw: "E = OrtaNokta(A, B)", labelMode: "name" });
-      addObject({ type: "midpoint", name: "F", p1: "B", p2: "C", raw: "F = OrtaNokta(B, C)", labelMode: "name" });
-      addObject({ type: "midpoint", name: "G", p1: "C", p2: "D", raw: "G = OrtaNokta(C, D)", labelMode: "name" });
-      addObject({ type: "midpoint", name: "H", p1: "D", p2: "A", raw: "H = OrtaNokta(D, A)", labelMode: "name" });
-      addObject({ type: "polygon", lname: "v1", vertices: ["E", "F", "G", "H"], raw: "Varignon(E, F, G, H)", color: "#52f2c0", fillOpacity: 0.32, labelMode: "val" });
+      addObject({ type: "point", name: "A", x: -4, y: -2, raw: "A = (-4, -2)" });
+      addObject({ type: "point", name: "B", x: 3, y: -3, raw: "B = (3, -3)" });
+      addObject({ type: "point", name: "C", x: 4, y: 3, raw: "C = (4, 3)" });
+      addObject({ type: "point", name: "D", x: -2, y: 4, raw: "D = (-2, 4)" });
+      addObject({ type: "polygon", lname: "q1", vertices: ["A", "B", "C", "D"], raw: "Quad(A, B, C, D)", color: "#70d6ff", fillOpacity: 0.12 });
+      addObject({ type: "midpoint", name: "E", p1: "A", p2: "B", raw: "E = Midpoint(A, B)" });
+      addObject({ type: "midpoint", name: "F", p1: "B", p2: "C", raw: "F = Midpoint(B, C)" });
+      addObject({ type: "midpoint", name: "G", p1: "C", p2: "D", raw: "G = Midpoint(C, D)" });
+      addObject({ type: "midpoint", name: "H", p1: "D", p2: "A", raw: "H = Midpoint(D, A)" });
+      addObject({ type: "polygon", lname: "v1", vertices: ["E", "F", "G", "H"], raw: "Varignon(E, F, G, H)", color: "#52f2c0", fillOpacity: 0.3, labelMode: "val" });
     }
   },
   {
-    title: "⬡ Düzgün Altıgen & Çevrel Çember",
-    desc: "Dinamik A ve B köşelerine bağlı düzgün altıgen ve çember kesişimi.",
+    en: { title: "🏔️ 3D Wave Surface & Sphere", desc: "Interactive z = a·sin(x)·cos(y) surface and central sphere in 3D space." },
+    tr: { title: "🏔️ 3D Dalga Yüzeyi & Küre", desc: "Three.js 3D uzayında z = a·sin(x)·cos(y) yüzeyi ve merkez küresi." },
     load() {
-      S.objects = []; nextId = 1;
-      addObject({ type: "point", name: "A", x: -1.5, y: -2, raw: "A = (-1.5, -2)", labelMode: "name" });
-      addObject({ type: "point", name: "B", x: 1.5, y: -2, raw: "B = (1.5, -2)", labelMode: "name" });
-      createRegularPolygon("A", "B", 6);
+      addObject({ type: "surface3d", fname: "f", expr: "a * sin(x) * cos(y)", raw: "f(x, y) = a * sin(x) * cos(y)", fillOpacity: 0.8 });
+      addObject({ type: "sphere3d", lname: "s", cx: 0, cy: 0, cz: 1.5, r: 1.1, raw: "Sphere((0, 0, 1.5), 1.1)", color: "#ff70a6", fillOpacity: 0.75 });
+      setViewMode("3d");
     }
   },
   {
-    title: "📐 Türev & İntegral Analizi",
-    desc: "f(x) = a·sin(bx) ve g(x) = 0.3x² - 1 eğrileri ile belirli integral alanı.",
+    en: { title: "🧊 3D Saddle (Hyperbolic Paraboloid)", desc: "Explore z = (x² - y²) / 4 saddle surface with a central cube." },
+    tr: { title: "🧊 3D Eyer (Hiperbolik Paraboloid)", desc: "z = (x² - y²) / 4 eyer yüzeyi ve birim küp incelemesi." },
     load() {
-      S.objects = []; nextId = 1;
-      addObject({ type: "fn", fname: "f", expr: "a * sin(b * x)", raw: "f(x) = a * sin(b * x)", color: "#c77dff" });
-      addObject({ type: "fn", fname: "g", expr: "0.3 * x^2 - 1", raw: "g(x) = 0.3 * x^2 - 1", color: "#70d6ff" });
-      addObject({ type: "integral", expr: "a * sin(b * x)", a: 0, b: 3.14, area: 3.0, raw: "İntegral(f, 0, π)", color: "#52f2c0", fillOpacity: 0.28, labelMode: "val" });
+      addObject({ type: "surface3d", fname: "g", expr: "(x^2 - y^2) / 4", raw: "g(x, y) = (x^2 - y^2) / 4", fillOpacity: 0.82 });
+      addObject({ type: "cube3d", lname: "k", cx: 0, cy: 0, cz: 0, size: 2, raw: "Cube((0, 0, 0), 2)", color: "#ffd670", fillOpacity: 0.45 });
+      setViewMode("3d");
     }
   },
   {
-    title: "🌀 Metrik Birim Çemberler (L1 & L∞)",
-    desc: "Öklid çemberi, Taksi metriği (|x|+|y|=2) ve Maksimum metriği.",
+    en: { title: "📐 Triangle Medians & Centroid", desc: "Intersection of triangle medians at centroid G." },
+    tr: { title: "📐 Üçgen Kenarortayları & Ağırlık Merkezi", desc: "Üçgenin üç kenarortayının tek bir G noktasında kesişimi." },
     load() {
-      S.objects = []; nextId = 1;
-      addObject({ type: "implicit", lname: "c1", expr: "x^2 + y^2 - 4", raw: "x^2 + y^2 = 4", color: "#70d6ff" });
-      addObject({ type: "implicit", lname: "c2", expr: "abs(x) + abs(y) - 2", raw: "abs(x) + abs(y) = 2", color: "#ff70a6" });
-      addObject({ type: "implicit", lname: "c3", expr: "max(abs(x), abs(y)) - 2", raw: "max(abs(x), abs(y)) = 2", color: "#ffd670" });
+      addObject({ type: "point", name: "A", x: -4, y: -2, raw: "A = (-4, -2)" });
+      addObject({ type: "point", name: "B", x: 4, y: -2, raw: "B = (4, -2)" });
+      addObject({ type: "point", name: "C", x: 1, y: 4, raw: "C = (1, 4)" });
+      addObject({ type: "polygon", lname: "tri", vertices: ["A", "B", "C"], raw: "Triangle(A, B, C)", color: "#c77dff" });
+      addObject({ type: "midpoint", name: "M1", p1: "B", p2: "C", raw: "M1 = Midpoint(B, C)" });
+      addObject({ type: "midpoint", name: "M2", p1: "A", p2: "C", raw: "M2 = Midpoint(A, C)" });
+      addObject({ type: "segment", lname: "m1", p1: "A", p2: "M1", raw: "Median(A, M1)", dash: "dashed", color: "#ffd670" });
+      addObject({ type: "segment", lname: "m2", p1: "B", p2: "M2", raw: "Median(B, M2)", dash: "dashed", color: "#ffd670" });
+    }
+  },
+  {
+    en: { title: "🎡 Circle & Parametric Sine Wave", desc: "Intersection of circle x² + y² = 9 and parametric sine wave." },
+    tr: { title: "🎡 Birim Çember & Sinüs Dalgası", desc: "x² + y² = 9 çemberi ve parametrik sinüs eğrisinin kesişimi." },
+    load() {
+      addObject({ type: "implicit", lname: "c", expr: "x^2 + y^2 - 9", raw: "x^2 + y^2 = 9", color: "#70d6ff" });
+      addObject({ type: "fn", fname: "f", expr: "a * sin(b * x)", raw: "f(x) = a * sin(b * x)", color: "#ff70a6" });
+    }
+  },
+  {
+    en: { title: "🌪️ Rotational Vector Field", desc: "F(x, y) = (-y, x) rotational flow and concentric orbit." },
+    tr: { title: "🌪️ Dönel Vektör Alanı", desc: "F(x, y) = (-y, x) akış alanı ve eşmerkezli yörüngeler." },
+    load() {
+      addObject({ type: "vecField", dx: "-y", dy: "x", raw: "VectorField(-y, x)", color: "#52f2c0" });
+      addObject({ type: "implicit", lname: "c", expr: "x^2 + y^2 - 4", raw: "x^2 + y^2 = 4", color: "#c77dff" });
     }
   }
 ];
 
-function buildGallery() {
-  const g = $("galleryGrid");
-  g.innerHTML = "";
-  for (const t of TEMPLATES) {
-    const c = document.createElement("div");
-    c.className = "gal-card";
-    c.innerHTML = `<strong>${t.title}</strong><p>${t.desc}</p>`;
-    c.onclick = () => {
-      t.load();
+function renderGallery() {
+  $("galleryGrid").innerHTML = TEMPLATES.map((t, i) => {
+    const info = t[S.lang] || t.en;
+    return `<div class="gal-card" data-tpl="${i}"><strong>${info.title}</strong><p>${info.desc}</p></div>`;
+  }).join("");
+  $("galleryGrid").querySelectorAll(".gal-card").forEach(card => {
+    card.onclick = () => {
+      S.objects = []; S.traces = []; S.sel = null;
+      TEMPLATES[+card.dataset.tpl].load();
       $("galleryModal").classList.remove("open");
-      guide(`${t.title} sahneye yüklendi.`);
     };
-    g.appendChild(c);
-  }
-}
-
-// Hızlı Komut Paleti
-const PALETTE_CMDS = [
-  { name: "⬡ Düzgün Çokgen Çiz", run: () => setTool("regPolygon") },
-  { name: "✖ İki Nesneyi Kesiştir", run: () => setTool("intersect") },
-  { name: "📍 Orta Nokta İnşa Et", run: () => setTool("midpoint") },
-  { name: "⊥ Dik Doğru İnşa Et", run: () => setTool("perp") },
-  { name: "∥ Paralel Doğru İnşa Et", run: () => setTool("parallel") },
-  { name: "✂️ Orta Dikme İnşa Et", run: () => setTool("perpBisector") },
-  { name: "📐 Açı Ölçer", run: () => setTool("angle") },
-  { name: "🧭 Açıortay İnşa Et", run: () => setTool("angleBisector") },
-  { name: "↗️ Vektör Çiz", run: () => setTool("vector") },
-  { name: "∂ Seçili Fonksiyonun Türevini Çiz", run: () => $("derivAct").click() },
-  { name: "∫ Belirli İntegral Alanı", run: () => $("intAct").click() },
-  { name: "🌪️ Vektör Alanı Ekle", run: () => $("vecFieldAct").click() }
-];
-
-function renderPaletteList(q = "") {
-  const list = $("paletteList");
-  list.innerHTML = "";
-  const filtered = PALETTE_CMDS.filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
-  for (const c of filtered) {
-    const b = document.createElement("button");
-    b.className = "dd-item"; b.textContent = c.name;
-    b.onclick = () => { $("paletteModal").classList.remove("open"); c.run(); };
-    list.appendChild(b);
-  }
-}
-
-// Ana Render Döngüsü
-function render() {
-  saveSnapshot();
-  renderList();
-  updateStyleBar();
-  refreshTable();
-  refreshCodeOutput();
-  draw();
-}
-
-// Olay Bağlantıları
-$("algebraForm").onsubmit = e => {
-  e.preventDefault();
-  const inp = $("exprInput");
-  try {
-    inp.classList.remove("err");
-    parseAlgebraInput(inp.value);
-    inp.value = "";
-  } catch (err) {
-    inp.classList.add("err");
-    guide("Sözdizimi kontrol edin: " + err.message);
-  }
-};
-
-document.querySelectorAll("[data-insert]").forEach(btn => {
-  btn.onclick = () => {
-    $("exprInput").value = btn.dataset.insert;
-    $("exprInput").focus();
-  };
-});
-
-document.querySelectorAll("[data-tool]").forEach(btn => {
-  btn.onclick = () => setTool(btn.dataset.tool);
-});
-
-$("constructMenuBtn").onclick = e => {
-  e.stopPropagation();
-  $("analysisMenu").classList.remove("open");
-  $("constructMenu").classList.toggle("open");
-};
-$("analysisMenuBtn").onclick = e => {
-  e.stopPropagation();
-  $("constructMenu").classList.remove("open");
-  $("analysisMenu").classList.toggle("open");
-};
-
-// Analiz Aksiyonları
-function getTargetFn() {
-  const selOb = S.objects.find(o => o.id === S.sel && o.type === "fn");
-  return selOb || S.objects.find(o => o.type === "fn");
-}
-
-$("derivAct").onclick = () => {
-  const fn = getTargetFn();
-  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
-  const dExpr = symbolicDerivative(fn.expr, "x");
-  addObject({ type: "fn", fname: `${fn.fname}'`, expr: dExpr, raw: `${fn.fname}'(x) = ${dExpr}`, dash: "dashed", color: "#52f2c0" });
-};
-
-$("intAct").onclick = async () => {
-  const fn = getTargetFn();
-  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
-  const aStr = await openPromptModal("Belirli İntegral", "Alt sınır (a):", "0");
-  if (aStr === null) return;
-  const bStr = await openPromptModal("Belirli İntegral", "Üst sınır (b):", "3.14");
-  if (bStr === null) return;
-  const a = compile(aStr)(0), b = compile(bStr)(0), f = compile(fn.expr);
-  let area = 0, n = 400, h = (b - a) / n;
-  for (let i = 0; i < n; i++) area += f(a + (i + 0.5) * h) * h;
-  addObject({ type: "integral", expr: fn.expr, a, b, area, raw: `İntegral(${fn.fname}, ${a}, ${b})`, fillOpacity: 0.28, labelMode: "val" });
-};
-
-$("tanAct").onclick = () => {
-  const fn = getTargetFn();
-  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
-  const f = compile(fn.expr), x0 = +S.lastX.toFixed(2), h = 1e-5;
-  const y0 = f(x0), m = (f(x0 + h) - f(x0 - h)) / (2 * h);
-  const expr = `${+m.toFixed(3)} * (x - ${x0}) + ${+y0.toFixed(3)}`;
-  addObject({ type: "fn", fname: "t", expr, raw: `Teğet(${fn.fname}, x=${x0})`, dash: "dashed", color: "#ffd670" });
-};
-
-$("rootsAct").onclick = () => {
-  const fn = getTargetFn();
-  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
-  const f = compile(fn.expr);
-  const roots = solve1DRoots(f, -15, 15, x => ({ x, y: 0 }));
-  roots.forEach(r => {
-    const name = nextPointName();
-    addObject({ type: "point", name, x: +r.x.toFixed(3), y: 0, raw: `${name} = (${+r.x.toFixed(2)}, 0)`, color: "#52f2c0", labelMode: "nameVal" });
   });
-  guide(`${roots.length} kök noktası işaretlendi.`);
-};
+}
 
-$("taylorAct").onclick = () => {
-  const fn = getTargetFn();
-  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
-  const f = compile(fn.expr), h = 0.05;
-  const c0 = f(0);
-  const c1 = (f(h) - f(-h)) / (2 * h);
-  const c2 = (f(h) - 2 * f(0) + f(-h)) / (h * h);
-  const c3 = (f(2 * h) - 2 * f(h) + 2 * f(-h) - f(-2 * h)) / (2 * h * h * h);
-  const expr = `${+c0.toFixed(3)} + ${+c1.toFixed(3)}*x + ${+(c2 / 2).toFixed(3)}*x^2 + ${+(c3 / 6).toFixed(4)}*x^3`;
-  addObject({ type: "fn", fname: "T3", expr, raw: `Taylor(${fn.fname}, 0, 3)`, dash: "dotted", color: "#ff9f43" });
-};
+function render() {
+  renderObjectList();
+  renderStyleBar();
+  renderTable();
+  renderCodeOut();
+  draw();
+  saveSnapshot();
+}
 
-$("riemannAct").onclick = () => {
-  const fn = getTargetFn();
-  if (!fn) return guide("Önce bir fonksiyon tanımlayın.");
-  const f = compile(fn.expr);
-  let area = 0, n = 8, a = 0, b = 3, h = (b - a) / n;
-  for (let i = 0; i < n; i++) area += f(a + (i + 0.5) * h) * h;
-  addObject({ type: "integral", expr: fn.expr, a, b, area, raw: `RiemannOrta(${fn.fname}, 0, 3, 8)`, fillOpacity: 0.25, labelMode: "val" });
-};
+// ==========================================
+// OLAY BAĞLANTILARI & BAŞLATMA
+// ==========================================
+window.onload = () => {
+  // Açılır Menüler
+  const menus = [
+    ["linesMenuBtn", "linesMenu"],
+    ["shapesMenuBtn", "shapesMenu"],
+    ["constructMenuBtn", "constructMenu"],
+    ["analysisMenuBtn", "analysisMenu"]
+  ];
+  menus.forEach(([btnId, menuId]) => {
+    $(btnId).onclick = e => {
+      e.stopPropagation();
+      const target = $(menuId);
+      const wasOpen = target.classList.contains("open");
+      document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
+      if (!wasOpen) target.classList.add("open");
+    };
+  });
+  window.addEventListener("click", () => {
+    document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
+    $("ctxMenu").classList.remove("open");
+  });
 
-$("vecFieldAct").onclick = () => {
-  addObject({ type: "vecField", dx: "-y", dy: "x", raw: "VektörAlanı(-y, x)", color: "#52f2c0" });
-};
+  document.querySelectorAll("[data-tool]").forEach(btn => {
+    btn.onclick = () => setTool(btn.dataset.tool);
+  });
 
-// Sürgüler ve Animasyon
-["A", "B", "C"].forEach(k => {
-  const low = k.toLowerCase();
-  $("rng" + k).oninput = e => {
-    S[low] = parseFloat(e.target.value);
-    $("val" + k).textContent = S[low].toFixed(1);
-    draw(); refreshTable(); refreshCodeOutput();
+  $("cancelStepBtn").onclick = () => setTool("move");
+
+  // 3D Hızlı Cisim Ekleme
+  $("add3dSphereAct").onclick = () => {
+    const lbl = S.lang === "en" ? "Sphere((0, 0, 1), 2)" : "Küre((0, 0, 1), 2)";
+    addObject({ type: "sphere3d", lname: nextFuncOrLineName(), cx: 0, cy: 0, cz: 1, r: 2, raw: lbl, fillOpacity: 0.65, color: "#c77dff" });
+    setViewMode("3d");
   };
-  $("play" + k).onclick = () => {
-    S.play[low] = !S.play[low];
-    $("play" + k).textContent = S.play[low] ? "⏸" : "▶";
+  $("add3dCubeAct").onclick = () => {
+    const lbl = S.lang === "en" ? "Cube((0, 0, 1), 2)" : "Küp((0, 0, 1), 2)";
+    addObject({ type: "cube3d", lname: nextFuncOrLineName(), cx: 0, cy: 0, cz: 1, size: 2, raw: lbl, fillOpacity: 0.6, color: "#52f2c0" });
+    setViewMode("3d");
   };
-});
 
-setInterval(() => {
-  let changed = false;
-  for (const k of ["a", "b", "c"]) {
-    if (!S.play[k]) continue;
-    S[k] += S.dir[k] * 0.05;
-    if (S[k] >= 5) { S[k] = 5; S.dir[k] = -1; }
-    if (S[k] <= -5) { S[k] = -5; S.dir[k] = 1; }
-    const up = k.toUpperCase();
-    $("rng" + up).value = S[k].toFixed(1);
-    $("val" + up).textContent = S[k].toFixed(1);
-    changed = true;
-  }
-  if (changed) draw();
-}, 40);
+  // Analiz Eylemleri
+  $("derivAct").onclick = () => {
+    const fn = S.objects.find(o => o.id === S.sel && o.type === "fn") || S.objects.find(o => o.type === "fn");
+    if (!fn) return guide(T().guideNeedFn);
+    addObject({ type: "fn", fname: nextFuncOrLineName(), expr: `(${fn.expr.replace(/\bx\b/g, "(x+0.0001)")} - (${fn.expr})) / 0.0001`, raw: `${fn.fname}'(x)`, dash: "dashed" });
+  };
+  $("intAct").onclick = () => {
+    const fn = S.objects.find(o => o.id === S.sel && o.type === "fn") || S.objects.find(o => o.type === "fn");
+    if (!fn) return guide(T().guideNeedFn);
+    const f = compile(fn.expr);
+    let area = 0;
+    for (let i = 0; i < 300; i++) area += f(-2 + 4 * (i + 0.5) / 300) * (4 / 300);
+    addObject({ type: "integral", expr: fn.expr, a: -2, b: 2, area, raw: `${S.lang === "en" ? "Integral" : "İntegral"}(${fn.fname}, -2, 2)`, labelMode: "val" });
+  };
+  $("tanAct").onclick = () => {
+    const fn = S.objects.find(o => o.id === S.sel && o.type === "fn") || S.objects.find(o => o.type === "fn");
+    if (!fn) return guide(T().guideNeedFn);
+    const f = compile(fn.expr), x0 = S.lastX, y0 = f(x0), m = (f(x0 + 1e-4) - f(x0 - 1e-4)) / 2e-4;
+    addObject({ type: "fn", fname: nextFuncOrLineName(), expr: `${m.toFixed(4)}*(x - ${x0}) + ${y0.toFixed(4)}`, raw: `${S.lang === "en" ? "Tangent" : "Teğet"}(${fn.fname}, x=${x0})`, dash: "dashed" });
+  };
+  $("rootsAct").onclick = () => {
+    const fn = S.objects.find(o => o.id === S.sel && o.type === "fn") || S.objects.find(o => o.type === "fn");
+    if (!fn) return guide(T().guideNeedFn);
+    const roots = solve1DRoots(compile(fn.expr), -15, 15, x => ({ x, y: 0 }));
+    if (!roots.length) return guide(T().guideNoRoots);
+    roots.forEach(r => addObject({ type: "point", name: nextPointName(), x: +r.x.toFixed(3), y: 0, raw: `${S.lang === "en" ? "Root" : "Kök"} = (${+r.x.toFixed(2)}, 0)`, color: "#52f2c0", labelMode: "nameVal" }));
+  };
+  $("taylorAct").onclick = () => {
+    const fn = S.objects.find(o => o.id === S.sel && o.type === "fn") || S.objects.find(o => o.type === "fn");
+    if (!fn) return guide(T().guideNeedFn);
+    const f = compile(fn.expr), h = 0.01;
+    const c0 = f(0), c1 = (f(h) - f(-h)) / (2 * h), c2 = (f(h) - 2 * f(0) + f(-h)) / (h * h);
+    addObject({ type: "fn", fname: nextFuncOrLineName(), expr: `${c0.toFixed(3)} + ${c1.toFixed(3)}*x + ${(c2 / 2).toFixed(3)}*x^2`, raw: `Taylor2(${fn.fname})`, dash: "dotted" });
+  };
+  $("riemannAct").onclick = () => {
+    const fn = S.objects.find(o => o.id === S.sel && o.type === "fn") || S.objects.find(o => o.type === "fn");
+    if (!fn) return guide(T().guideNeedFn);
+    const f = compile(fn.expr);
+    let area = 0;
+    for (let i = 0; i < 8; i++) area += f(-2 + 4 * (i + 0.5) / 8) * 0.5;
+    addObject({ type: "integral", expr: fn.expr, a: -2, b: 2, area, raw: `Riemann(${fn.fname}, n=8)`, labelMode: "val" });
+  };
+  $("vecFieldAct").onclick = () => {
+    addObject({ type: "vecField", dx: "-y", dy: "x", raw: `${S.lang === "en" ? "VectorField" : "VektörAlanı"}(-y, x)`, color: "#52f2c0" });
+  };
 
-// Tema, Odak Modu, Izgara, Panel ve Klavye Kısayolları
-document.querySelectorAll("[data-set-theme]").forEach(btn => {
-  btn.onclick = () => {
-    S.theme = btn.dataset.setTheme;
-    document.documentElement.dataset.theme = S.theme;
-    document.querySelectorAll("[data-set-theme]").forEach(b => b.classList.toggle("on", b === btn));
+  // Cebir Formu & Chip'ler
+  $("algebraForm").onsubmit = e => {
+    e.preventDefault();
+    try {
+      $("exprInput").classList.remove("err");
+      parseAlgebraInput($("exprInput").value);
+      $("exprInput").value = "";
+    } catch (err) {
+      $("exprInput").classList.add("err");
+      guide("⚠️ " + err.message);
+    }
+  };
+  document.querySelectorAll(".chip[data-insert]").forEach(c => {
+    c.onclick = () => { $("exprInput").value = c.dataset.insert; $("exprInput").focus(); };
+  });
+
+  // Sol Panel, Sürgüler & Klavye Aç/Kapat
+  $("leftToggleBtn").onclick = () => {
+    document.body.classList.toggle("left-collapsed");
+    $("leftToggleBtn").classList.toggle("on", !document.body.classList.contains("left-collapsed"));
+    setTimeout(resizeCanvas, 20);
+  };
+  $("slidersToggleBtn").onclick = () => {
+    $("slidersDrawer").classList.toggle("open");
+    $("slidersToggleBtn").classList.toggle("on", $("slidersDrawer").classList.contains("open"));
+  };
+  $("kpToggleBtn").onclick = () => {
+    $("keypad").classList.toggle("open");
+    $("kpToggleBtn").classList.toggle("on", $("keypad").classList.contains("open"));
+  };
+  $("clearAllBtn").onclick = () => {
+    S.objects = [];
+    S.traces = [];
+    S.sel = null;
+    S.pending = [];
+    render();
+    guide(T().guideCleared);
+  };
+
+  // Sürgü Kontrolleri (a, b, c)
+  ["A", "B", "C"].forEach(k => {
+    const low = k.toLowerCase();
+    $("rng" + k).oninput = e => {
+      S[low] = parseFloat(e.target.value);
+      $("val" + k).textContent = S[low].toFixed(1);
+      draw();
+    };
+    $("play" + k).onclick = () => {
+      S.play[low] = !S.play[low];
+      $("play" + k).textContent = S.play[low] ? "⏸" : "▶";
+    };
+  });
+  setInterval(() => {
+    let changed = false;
+    ["a", "b", "c"].forEach(k => {
+      if (!S.play[k]) return;
+      S[k] += 0.05 * S.dir[k];
+      if (S[k] >= 5) { S[k] = 5; S.dir[k] = -1; }
+      if (S[k] <= -5) { S[k] = -5; S.dir[k] = 1; }
+      const up = k.toUpperCase();
+      $("rng" + up).value = S[k].toFixed(1);
+      $("val" + up).textContent = S[k].toFixed(1);
+      changed = true;
+    });
+    if (changed) draw();
+  }, 40);
+
+  // Matematik Klavyesi
+  const keys = ["x", "y", "z", "^2", "√(", "π", "sin(", "cos(", "tan(", "ln(", "abs(", "=", "(", ")", "+", "-", "*", "/"];
+  $("keypad").innerHTML = keys.map(k => `<button type="button">${k}</button>`).join("");
+  $("keypad").querySelectorAll("button").forEach(b => {
+    b.onclick = () => { $("exprInput").value += b.textContent; $("exprInput").focus(); };
+  });
+
+  $("filterInput").oninput = renderObjectList;
+
+  // Stil Çubuğu Olayları
+  $("dashBtn").onclick = () => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (!ob) return;
+    const seq = ["solid", "dashed", "dotted"];
+    ob.dash = seq[(seq.indexOf(ob.dash || "solid") + 1) % seq.length];
     render();
   };
-});
+  $("sizeRange").oninput = e => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (!ob) return;
+    const v = parseFloat(e.target.value);
+    if (ob.name) ob.pointSize = v;
+    else ob.width = v;
+    $("sizeVal").textContent = v;
+    draw();
+    renderCodeOut();
+  };
+  $("fillRange").oninput = e => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (!ob) return;
+    const v = parseFloat(e.target.value);
+    ob.fillOpacity = v;
+    $("fillVal").textContent = Math.round(v * 100) + "%";
+    draw();
+    renderCodeOut();
+  };
+  $("renameBtn").onclick = async () => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (!ob) return;
+    const cur = ob.name || ob.fname || ob.lname || "";
+    const n = await askCustomPrompt(T().prompt.renameTitle, T().prompt.renameLabel, cur);
+    if (n && n.trim()) {
+      if (ob.name) ob.name = n.trim();
+      else if (ob.fname) ob.fname = n.trim();
+      else ob.lname = n.trim();
+      render();
+    }
+  };
+  $("labelModeBtn").onclick = () => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (!ob) return;
+    const modes = ["name", "val", "nameVal", "hidden"];
+    ob.labelMode = modes[(modes.indexOf(ob.labelMode || "name") + 1) % modes.length];
+    render();
+  };
+  $("traceBtn").onclick = () => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (ob) { ob.trace = !ob.trace; render(); }
+  };
+  $("resetLblBtn").onclick = () => {
+    const ob = S.objects.find(o => o.id === S.sel);
+    if (ob) { ob.labelDx = 10; ob.labelDy = -10; render(); }
+  };
 
-document.querySelectorAll("[data-grid]").forEach(btn => {
-  btn.onclick = () => {
-    S.gridMode = btn.dataset.grid;
-    document.querySelectorAll("[data-grid]").forEach(b => b.classList.toggle("on", b === btn));
+  // Görünüm Modu (2D / 3D) & Izgara & Yakınlaştırma
+  $("mode2dBtn").onclick = () => setViewMode("2d");
+  $("mode3dBtn").onclick = () => setViewMode("3d");
+
+  document.querySelectorAll("[data-grid]").forEach(btn => {
+    btn.onclick = () => {
+      S.gridMode = btn.dataset.grid;
+      document.querySelectorAll("[data-grid]").forEach(b => b.classList.toggle("on", b === btn));
+      draw();
+    };
+  });
+  $("snapBtn").onclick = () => {
+    S.snap = !S.snap;
+    $("snapBtn").classList.toggle("on", S.snap);
+  };
+  const resetView = () => {
+    S.scale = 48; S.ox = 0; S.oy = 0;
+    threeState.theta = 0.78; threeState.phi = 1.05; threeState.radius = 15;
     draw();
   };
-});
-
-$("snapBtn").onclick = () => { S.snap = !S.snap; $("snapBtn").classList.toggle("on", S.snap); };
-$("zoomFitBtn").onclick = () => { S.ox = 0; S.oy = 0; S.scale = 48; draw(); };
-$("zInBtn").onclick = () => { S.scale = Math.min(260, S.scale * 1.2); draw(); };
-$("zOutBtn").onclick = () => { S.scale = Math.max(12, S.scale / 1.2); draw(); };
-$("zResetBtn").onclick = () => { S.ox = 0; S.oy = 0; S.scale = 48; draw(); };
-
-$("focusBtn").onclick = () => {
-  document.body.classList.toggle("focus-mode");
-  $("focusBtn").classList.toggle("on", document.body.classList.contains("focus-mode"));
-  setTimeout(resizeCanvas, 20);
-};
-
-$("panelToggleBtn").onclick = () => {
-  $("rightPanel").classList.toggle("open");
-  $("panelToggleBtn").classList.toggle("on", $("rightPanel").classList.contains("open"));
-  setTimeout(resizeCanvas, 20);
-};
-
-document.querySelectorAll("[data-tab]").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b === btn));
-    document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("open", p.id === btn.dataset.tab));
+  $("zoomFitBtn").onclick = resetView;
+  $("zResetBtn").onclick = resetView;
+  $("zInBtn").onclick = () => {
+    if (S.viewMode === "3d") { threeState.radius = Math.max(4, threeState.radius * 0.85); updateThreeCamera(); }
+    else { S.scale = Math.min(240, S.scale * 1.2); draw(); }
   };
-});
+  $("zOutBtn").onclick = () => {
+    if (S.viewMode === "3d") { threeState.radius = Math.min(45, threeState.radius * 1.18); updateThreeCamera(); }
+    else { S.scale = Math.max(10, S.scale / 1.2); draw(); }
+  };
 
-$("casForm").onsubmit = e => {
-  e.preventDefault();
-  runCasQuery($("casInput").value);
-  $("casInput").value = "";
-};
-document.querySelectorAll(".cas-chip").forEach(c => {
-  c.onclick = () => { $("casInput").value = c.dataset.cas; runCasQuery(c.dataset.cas); };
-});
+  // Sağ Panel (CAS, Tablo, Kod Çıktısı)
+  $("panelToggleBtn").onclick = () => {
+    $("rightPanel").classList.toggle("open");
+    $("panelToggleBtn").classList.toggle("on", $("rightPanel").classList.contains("open"));
+    setTimeout(resizeCanvas, 20);
+  };
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("on", b === btn));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("open", p.id === btn.dataset.tab));
+    };
+  });
+  $("casForm").onsubmit = e => { e.preventDefault(); runCasCommand($("casInput").value); $("casInput").value = ""; };
+  document.querySelectorAll(".cas-chip").forEach(c => c.onclick = () => { $("casInput").value = c.dataset.cas; runCasCommand(c.dataset.cas); });
+  $("refreshTblBtn").onclick = renderTable;
+  $("fmtGgbBtn").onclick = () => { S.codeFormat = "ggb"; $("fmtGgbBtn").classList.add("on"); $("fmtTikzBtn").classList.remove("on"); renderCodeOut(); };
+  $("fmtTikzBtn").onclick = () => { S.codeFormat = "tikz"; $("fmtTikzBtn").classList.add("on"); $("fmtGgbBtn").classList.remove("on"); renderCodeOut(); };
+  $("copyCodeBtn").onclick = () => {
+    $("codeOut").select();
+    document.execCommand("copy");
+    guide(T().guideCopied);
+  };
 
-$("refreshTblBtn").onclick = refreshTable;
-$("fmtGgbBtn").onclick = () => { S.codeFormat = "ggb"; $("fmtGgbBtn").classList.add("on"); $("fmtTikzBtn").classList.remove("on"); refreshCodeOutput(); };
-$("fmtTikzBtn").onclick = () => { S.codeFormat = "tikz"; $("fmtTikzBtn").classList.add("on"); $("fmtGgbBtn").classList.remove("on"); refreshCodeOutput(); };
-$("copyCodeBtn").onclick = () => {
-  $("codeOut").select();
-  document.execCommand("copy");
-  guide("📋 Kod panoya kopyalandı!");
-};
+  // Dil Değiştirme (EN / TR)
+  $("langToggleBtn").onclick = () => {
+    applyLanguage(S.lang === "en" ? "tr" : "en");
+  };
 
-$("galleryBtn").onclick = () => $("galleryModal").classList.add("open");
-$("closeGalleryBtn").onclick = () => $("galleryModal").classList.remove("open");
+  // Tema, Geri Al & PNG İndirme
+  document.querySelectorAll("[data-set-theme]").forEach(btn => {
+    btn.onclick = () => {
+      S.theme = btn.dataset.setTheme;
+      document.documentElement.setAttribute("data-theme", S.theme);
+      document.querySelectorAll("[data-set-theme]").forEach(b => b.classList.toggle("on", b === btn));
+      draw();
+    };
+  });
+  $("undoBtn").onclick = undo;
+  $("exportPngBtn").onclick = () => {
+    const link = document.createElement("a");
+    link.download = "math-wizard-studio.png";
+    link.href = S.viewMode === "3d" && threeState.renderer ? threeState.renderer.domElement.toDataURL("image/png") : cv.toDataURL("image/png");
+    link.click();
+  };
 
-$("paletteBtn").onclick = () => { $("paletteModal").classList.add("open"); renderPaletteList(""); $("paletteSearch").focus(); };
-$("closePaletteBtn").onclick = () => $("paletteModal").classList.remove("open");
-$("paletteSearch").oninput = e => renderPaletteList(e.target.value);
+  // Şablon Galerisi & Hızlı Komut Paleti
+  renderGallery();
+  $("galleryBtn").onclick = () => $("galleryModal").classList.add("open");
+  $("closeGalleryBtn").onclick = () => $("galleryModal").classList.remove("open");
 
-$("cancelStepBtn").onclick = () => setTool("move");
-$("undoBtn").onclick = undo;
-$("filterInput").oninput = renderList;
-$("clearAllBtn").onclick = () => { S.objects = []; S.traces = []; S.sel = null; render(); };
+  const renderPalette = (q = "") => {
+    const list = T().palette;
+    const items = list.filter(it => it.label.toLowerCase().includes(q.toLowerCase()));
+    $("paletteList").innerHTML = items.map((it, i) => `<button class="dd-item" data-pi="${i}">${it.label}</button>`).join("");
+    $("paletteList").querySelectorAll("[data-pi]").forEach(b => b.onclick = () => {
+      $("paletteModal").classList.remove("open");
+      items[+b.dataset.pi].run();
+    });
+  };
+  $("paletteBtn").onclick = () => { renderPalette(); $("paletteModal").classList.add("open"); $("paletteSearch").focus(); };
+  $("closePaletteBtn").onclick = () => $("paletteModal").classList.remove("open");
+  $("paletteSearch").oninput = e => renderPalette(e.target.value);
 
-$("exportJsonBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify({ objects: S.objects, a: S.a, b: S.b, c: S.c }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "math-wizard-scene.json"; a.click();
-};
-$("exportPngBtn").onclick = () => {
-  const a = document.createElement("a");
-  a.href = cv.toDataURL("image/png"); a.download = "math-wizard-canvas.png"; a.click();
-};
+  window.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("paletteBtn").click(); }
+    if (e.key === "Escape") {
+      setTool("move");
+      $("galleryModal").classList.remove("open");
+      $("paletteModal").classList.remove("open");
+    }
+  });
 
-// Matematik Klavyesi
-const KP_KEYS = ["x", "y", "^2", "^", "sqrt(", "pi", "sin(", "cos(", "tan(", "ln(", "abs(", "(", ")", "+", "-", "*", "/", "="];
-KP_KEYS.forEach(k => {
-  const b = document.createElement("button");
-  b.type = "button"; b.textContent = k;
-  b.onclick = () => { $("exprInput").value += k; $("exprInput").focus(); };
-  $("keypad").appendChild(b);
-});
-$("kpToggleBtn").onclick = () => $("keypad").classList.toggle("open");
-
-window.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    $("paletteModal").classList.add("open");
-    renderPaletteList("");
-    $("paletteSearch").focus();
-  }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
-    e.preventDefault();
-    undo();
-  }
-  if (e.key === "Escape") {
-    setTool("move");
-    $("galleryModal").classList.remove("open");
-    $("paletteModal").classList.remove("open");
-  }
-});
-
-window.addEventListener("resize", resizeCanvas);
-window.onload = () => {
-  buildGallery();
-  renderPaletteList("");
-  runCasQuery("Türev(x^4 + a*sin(x), x)");
+  window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
-  render();
+  applyLanguage("en");
 };
 </script>
 </body>
